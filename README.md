@@ -1,19 +1,19 @@
-# Aakrisht Anil Kalia — Research portfolio
+# Aakrisht Anil Kalia
 
-Personal static website presenting cognitive neuroscience, metacognition, behavioural research and computational modelling.
+Personal research portfolio: https://aakrishtt.github.io/
 
-## Files
-- `index.html`: page structure, biography, project summaries and lab demonstration.
-- `style.css`: visual design, mobile layout and light/dark palettes.
-- `script.js`: project filtering, saved colour theme and expected-value demo.
-- `assets/portrait.svg`: compressed portrait image.
-- `.nojekyll`: bypass Jekyll preprocessing.
+## Structure
+- `index.html`: biography, research, publications, background and contact.
+- `style.css`: white editorial layout, responsive grid and typography.
+- `script.js`: expected-value demonstration and removal of ChatGPT referral UTM parameters.
+- `assets/portrait.svg`: 256-pixel portrait, displayed at 128 pixels or smaller.
+- `.nojekyll`: static GitHub Pages configuration.
 
-## Preview locally
-Download the repository as a ZIP, extract it and open `index.html` in a browser. No packages or build commands required.
+## Local preview
+Download the repository ZIP, extract it and open `index.html` in a browser.
 
-## Publish
-In repository Settings > Pages, choose Deploy from a branch, `main`, `/(root)` and Save. The intended URL is https://aakrishtt.github.io/.
+## Hosting
+Settings → Pages → Deploy from a branch → `main` → `/(root)`.
 
 ## Research materials
-The portfolio contains research summaries and conceptual illustrations, not raw participant data, original reports or unpublished analysis code. Research code remains separate pending authorisation and validation. The lab demonstration is an educational expected-value calculation, not an assessment.
+Original reports, participant data and unpublished scripts are not included pending sharing-permission and reproducibility review. The expected-value illustration is educational and is not an assessment.
