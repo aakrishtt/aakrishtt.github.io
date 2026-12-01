@@ -84,3 +84,11 @@ html,body{background:#fff!important}
 @media(max-width:799px){.intro.feature-card{min-height:0;padding:32px 28px 270px;margin-bottom:40px}.feature-card .intro-copy{width:100%;max-width:100%;background:#fff;padding:0 0 20px}.card-art{top:auto;bottom:0;height:270px;width:100%;transform:none}.feature-card h1{font-size:clamp(48px,9vw,78px)}}
 @media(max-width:480px){.intro.feature-card{padding:24px 20px 210px}.card-art{height:210px}.header{margin-bottom:22px}.feature-card h1{font-size:clamp(45px,11vw,60px)}}
 @media(prefers-reduced-motion:no-preference){.abstract-field{animation:field-in 1.1s ease-out both;transform-origin:820px 300px}@keyframes field-in{from{opacity:.6;transform:scale(.97)}to{opacity:1;transform:scale(1)}}}
+
+/* Contour brain: white card, no dark backdrop or prism. Existing layout is unchanged. */
+.intro.feature-card{background:#fff}
+.feature-card .intro-copy{background:transparent}
+.brain-art{overflow:hidden}
+@media(max-width:799px){.brain-art{width:100%;height:270px;object-fit:contain;transform:none}.brain-art .brain-field{transform:translate(250px,-30px) scale(1.4)}.brain-art>rect:last-child{display:none}.feature-card .intro-copy{background:#fff}}
+@media(max-width:480px){.brain-art{height:210px}}
+@media(prefers-reduced-motion:no-preference){.brain-field{animation:brain-in .9s ease-out both}@keyframes brain-in{from{opacity:.35}to{opacity:1}}}
