@@ -47,3 +47,6 @@ a:hover{text-decoration-color:var(--red)}
 .feature-card .brain-map-visual{inset:30px clamp(18px,2.4vw,30px) 30px auto;width:45%;justify-items:center}
 .feature-card .brain-map-visual img{width:100%;height:auto;max-height:100%;object-fit:contain;display:block;mask-image:linear-gradient(90deg,transparent 0%,#000 3.5%,#000 96.5%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 3.5%,#000 96.5%,transparent 100%);}
 @media(max-width:799px){.feature-card .brain-map-visual{inset:auto;position:relative;width:min(100%,460px);margin:10px auto 0}.feature-card .brain-map-visual img{max-height:none}}
+
+/* Full-resolution transparent PNG: no edge mask or raster resampling effects. */
+.feature-card .brain-map-visual img{mask-image:none;-webkit-mask-image:none;filter:none;image-rendering:auto;object-fit:contain}
