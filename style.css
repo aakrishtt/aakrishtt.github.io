@@ -42,3 +42,8 @@ a:hover{text-decoration-color:var(--red)}
 @media(max-width:480px){.intro.feature-card{padding:24px 20px 20px}.brain-map-visual{width:100%}.header{margin-bottom:22px}.feature-card h1{font-size:clamp(45px,11vw,60px)}}
 @media(prefers-reduced-motion:no-preference){.intro-copy,.reveal-enter{animation:enter-copy 520ms ease-out both}.brain-map-visual{animation:brain-in .7s ease-out both}@keyframes enter-copy{from{opacity:.55;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes brain-in{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Selected liquid-glass artwork: preserve text, page layout and responsive flow. */
+.feature-card .brain-map-visual{inset:30px clamp(18px,2.4vw,30px) 30px auto;width:45%;justify-items:center}
+.feature-card .brain-map-visual img{width:100%;height:auto;max-height:100%;object-fit:contain;display:block;mask-image:linear-gradient(90deg,transparent 0%,#000 3.5%,#000 96.5%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 3.5%,#000 96.5%,transparent 100%);}
+@media(max-width:799px){.feature-card .brain-map-visual{inset:auto;position:relative;width:min(100%,460px);margin:10px auto 0}.feature-card .brain-map-visual img{max-height:none}}
