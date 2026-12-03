@@ -57,3 +57,50 @@
 
 /* Compact two-by-two portal, with a consistent explicit Home link. */
 @media(min-width:901px){.destination-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.destination{min-height:105px;padding:12px 20px 16px;gap:5px}.portfolio-home .intro.feature-card{min-height:410px;margin-bottom:18px}.portfolio-home .feature-card h1{margin-bottom:15px}.portfolio-home .feature-card .links{margin-top:14px}.language-strip{padding:12px 0 18px}}
+
+/* Desktop refinement: red is reserved for actions, blue for information. */
+.portfolio-header::after{background:var(--accent)}
+.portfolio-header nav a[aria-current=page]{box-shadow:0 2px 0 var(--red)}
+.wordmark span{color:var(--accent)}
+.destination-grid{gap:12px}
+.destination,.destination:nth-child(4){position:relative;background:#fff;border:1px solid #d8d8d5;border-top:1px solid #d8d8d5;min-height:128px;padding:17px 21px 19px;display:grid;grid-template-columns:1fr 38px;grid-template-rows:auto 1fr;gap:8px 14px;align-items:center;transition:background .18s,border-color .18s,box-shadow .18s}
+.destination .tile-top{grid-column:1/-1;align-items:center;color:var(--accent)}
+.tile-icon{width:25px;height:25px;color:var(--accent)}
+.destination h2{font-size:23px;letter-spacing:-.045em;line-height:1.18}
+.destination p{margin-top:5px;font-size:13px;line-height:1.4}
+.tile-copy{grid-column:1}
+.tile-arrow{grid-column:2;justify-self:end;color:var(--red);font-size:23px;line-height:1}
+.destination:hover,.destination:focus-visible{background:#f8f8f7;border-color:var(--red);box-shadow:0 3px 10px #00000008}
+.action-tile{border-left:3px solid var(--red)!important}
+.language-list{align-items:center}
+.language-item{display:inline-flex;align-items:center;gap:8px}
+.language-flag{display:inline-block;width:27px;height:18px;flex:none;border:1px solid #d0d0cd;vertical-align:middle}
+.uniform-index{max-width:900px;margin-bottom:42px;border-top:1px solid #171717}
+.uniform-index .entry{grid-template-columns:145px minmax(0,1fr);padding:27px 0;gap:24px;border-bottom:1px solid var(--line)}
+.uniform-index .entry:last-child{border-bottom:1px solid var(--line)}
+.uniform-index .entry h3,.uniform-index .publication h3{font-size:22px;line-height:1.26;letter-spacing:-.025em;margin-bottom:10px}
+.uniform-index .entry p{font-size:15px}
+.uniform-index .entry .sub,.uniform-index .entry .methods{font-size:13px}
+.uniform-index .entry-meta{font-size:13px;color:#333}
+.uniform-index .discipline{font-size:15px;font-weight:700;color:var(--accent);margin:24px 0 0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.resource-links{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:16px;font-size:13px;font-weight:600}
+.resource-links a:not(.primary-action){text-decoration-color:var(--accent)}
+.primary-action{display:inline-flex;align-items:center;background:#b8322d;color:#fff!important;padding:9px 14px;text-decoration:none;line-height:1.4;border:1px solid #b8322d}
+.primary-action:hover{background:#942522;border-color:#942522;color:#fff!important}
+.protocol-heading{max-width:900px}
+.protocol-heading h2{font-size:clamp(23px,3vw,34px);line-height:1.2;letter-spacing:-.035em;margin-bottom:12px}
+.back-link{display:inline-block;margin:0 0 16px;color:var(--accent)}
+.protocol-layout{display:grid;grid-template-columns:175px minmax(0,730px);gap:34px;border-top:1px solid #111;padding-top:24px;margin-bottom:48px;align-items:start}
+.protocol-nav{display:flex;flex-direction:column;gap:12px;position:sticky;top:24px;font-size:13px}
+.protocol-text{min-width:0;overflow-wrap:anywhere;font-size:15px;line-height:1.75}
+.protocol-text h2{margin:30px 0 12px;font-size:27px;line-height:1.2;letter-spacing:-.03em}
+.protocol-text h3{margin:24px 0 10px;font-size:19px;line-height:1.3}
+.protocol-text p{margin:0 0 14px}
+.protocol-text .protocol-note{background:var(--secondary);padding:14px 16px;font-size:13px}
+.protocol-text .formula{background:var(--secondary);padding:12px 18px;font-weight:700}
+.protocol-steps{padding-left:14px;border-left:2px solid var(--line);margin:0 0 14px}
+.protocol-steps div{margin:5px 0}
+.protocol-text .reference{padding-left:18px;text-indent:-18px;font-size:14px}
+@media(max-width:799px){.uniform-index .entry{grid-template-columns:100px minmax(0,1fr);gap:18px}.protocol-layout{grid-template-columns:1fr;gap:20px}.protocol-nav{position:static;flex-direction:row;flex-wrap:wrap}.destination{padding:14px;grid-template-columns:1fr 22px}.destination h2{font-size:20px}}
+@media(max-width:560px){.uniform-index .entry{grid-template-columns:1fr;gap:8px}.uniform-index .entry h3,.uniform-index .publication h3{font-size:20px}.destination{min-height:135px;padding:12px;grid-template-columns:1fr 18px;gap:6px}.destination h2{font-size:18px}.tile-arrow{font-size:19px}.tile-icon{width:21px;height:21px}.language-list{gap:12px 20px}.language-flag{width:24px;height:16px}}
+@media(prefers-reduced-motion:reduce){.destination{transition:none}}
