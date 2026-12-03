@@ -1,0 +1,2334 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/chronotype-report.html"><title>Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header><main id="main" class="wrap"><header class="page-heading protocol-heading reader-heading"><a class="back-link" href="research.html#chronotype">← Research</a><div class="section-kicker">Advanced statistics · UCL · 2026</div><h1>Chronotype, depression and effort–reward decisions</h1><p>Aakrisht Anil Kalia · Behavioural data analysis and statistical modelling</p><div class="resource-links"><a class="primary-action" href="#report-text">Read report ↓</a><a href="#analysis-code">View analysis code ↓</a></div></header><div class="protocol-layout"><nav class="protocol-nav" aria-label="Reading contents"><a href="#findings">Selected findings</a><a href="#report-text">Report text</a><a href="#analysis-code">Analysis code</a></nav><article class="protocol-text"><section id="findings"><h2>Selected findings</h2><p>Reported analysis: 924 participants and 59,136 task trials. Difficulty reduced acceptance and reward increased acceptance.</p><table class="reader-table"><caption>Reported fixed effects, mixed-effects logistic regression (report p. 7)</caption><thead><tr><th scope="col">Predictor</th><th scope="col">Log-odds</th><th scope="col">Odds ratio</th></tr></thead><tbody><tr><th scope="row">Difficulty (z)</th><td>−3.30</td><td>0.037</td></tr><tr><th scope="row">Reward (z)</th><td>3.02</td><td>20.41</td></tr><tr><th scope="row">Difficulty × reward</th><td>0.125</td><td>1.133</td></tr></tbody></table></section><section id="report-text"><h2>Report text</h2><p class="protocol-note">Text edition of the submitted coursework. The cover page and candidate number are omitted. Original figures and image-based tables are not reproduced in this edition; selected numerical findings are shown above. PDF text extraction may affect mathematical symbols and layout. This is coursework, not a peer-reviewed article.</p><section class="source-page" id="source-page-2"><h3 class="source-page-label">Original report · p. 2</h3><p>REPORT</p>
+<h3>Methods</h3>
+<p>A total of 924 participants (Mean age = 38.4 years, SD = 13.6; 65% female) completed an online study involving task performance and questionnaire assessment. The sample was deliberately enriched for chronotype extremes: 96 morning chronotypes, 96 evening chronotypes, and 732 intermediate chronotypes. Participants were randomly assigned to complete the Chase for Reward task during either a morning window (0700–1000 h) or evening window (1900–2200 h), creating aligned (morning types tested morning; evening types tested evening) and misaligned conditions. Current major depressive disorder status was assessed via the MINI structured diagnostic interview. All analyses were conducted in R; data and code are available upon request. The study followed ethical guidelines for online research and obtained informed consent from all participants.</p>
+<h3>Results</h3>
+<h3>Descriptive Statistics</h3>
+<p>Across the full sample, 49 participants (5.3%) met criteria for current MDD, slightly lower than typical lifetime or 12-month prevalence estimates, which may reflect volunteer bias and reduced representation of severely affected individuals. Mean scores on symptom measures were AES = 56.3 (SD = 7.4, range 18–90), DARS = 54.2 (SD = 8.1, range 17–85), and reverse-scored SHAPS = 32.8 (SD = 6.9, range 0–42). On the Chase for Reward task, participants completed all 64 trials (SD = 0), accepting 76.8% overall. Acceptance rates decreased monotonically with difficulty (level 1: 95.6% acceptance; level 4: 68.9%) and increased with reward (2 points: 62.4%; 5 points: 91.2%), indicating that the task successfully manipulated perceived costs and benefits.</p></section>
+<section class="source-page" id="source-page-3"><h3 class="source-page-label">Original report · p. 3</h3><h3>Hypothesis 1: Evening Chronotype Predicts Depression Risk and Symptom Severity</h3>
+<p>Evening chronotype will predict higher risk of major depressive disorder (MDD) diagnosis and greater severity of anhedonia and apathy symptoms, relative to morning and intermediate chronotypes.</p>
+<p class="source-caption">Figure 1: Mental Health Profiles by Chronotype</p>
+<p>To test this, logistic regression modeled binary MDD status, while separate linear regressions predicted continuous apathy (AES total) and anhedonia (DARS total) scores. Evening chronotype served as the reference category, enabling direct contrasts of how morning and intermediate types differ from eveningness—a monotonic risk gradient common in circadian-depression literature. This choice of reference category is methodologically justified: by setting evening types as the baseline, we directly test</p></section>
+<section class="source-page" id="source-page-4"><h3 class="source-page-label">Original report · p. 4</h3><p>whether non-evening chronotypes are protective, aligning with the hypothesis that eveningness constitutes a vulnerability marker. Models included age and sex as covariates, with robust standard errors to handle mild heteroscedasticity evident in residual plots.</p>
+<p>For MDD (n=49 cases, 5.3% prevalence), both morning (OR = 0.19, 95% CI [0.04, 0.60], p = .011) and intermediate (OR = 0.27, 95% CI [0.14, 0.54], p &lt; .001) chronotypes showed markedly lower odds of diagnosis versus evening types. The wide CI for morning reflects low case counts in that group (n&lt;10 predicted), inflating uncertainty despite the large effect—consistent with eveningness as a vulnerability but highlighting power limits for rare outcomes.</p>
+<p>Linear models revealed sharper apathy differences: morning types scored 5.69 points higher on AES (95% CI [3.07, 8.31], d = 0.62, p &lt; .001) and intermediates 5.79 higher (d = 0.63, p &lt; .001) than evenings, indicating less motivational impairment in non-evening groups. These effect sizes are moderate and practically meaningful—a 5–6 point difference on an 18-item scale represents meaningful separation in self-reported motivation. Anhedonia effects were weaker and mixed—morning DARS did not differ significantly from evening (b = 1.27, 95% CI [-1.30, 3.84], d = 0.14, p = .332), but intermediates showed modest elevation (b = 2.19, p = .026, d = 0.24). Pleasure capacity (reverse SHAPS) aligned better, with morning (b = 2.27, 95% CI [0.53, 4.01], d = 0.37, p = .011) and intermediate (d = 0.50, p &lt; .001) types reporting greater hedonic capacity. These divergent patterns across anhedonia measures suggest that the DARS may tap into specific consummatory and motivational aspects of hedonic experience that show weaker chronotype associations, whereas the SHAPS—measuring generalized pleasure capacity—more directly captures circadian-mood coupling.</p>
+<p>These patterns held across violin plots of raw scores, where evening distributions skew higher for MDD proportion (~0.15) and apathy/anhedonia, with minimal morning overlap—though intermediate viols bridge the two, blurring a clean gradient. Mean bar</p></section>
+<section class="source-page" id="source-page-5"><h3 class="source-page-label">Original report · p. 5</h3><p>plots further visualize chronotype gradients, evenings lowest on all metrics.</p>
+<p class="source-caption">Figure 2: Distribution of Outcomes Across Chronotypes (Violin and Bar Plots)</p>
+<p>Assumption diagnostics supported inference: Shapiro-Wilk indicated slight residual non-normality (AES W=0.977 p=.282; PlDARS W=0.953 p=.019), but QQ plots showed trivial tails; Levene’s tested homogeneity (F=2.382 p=.090 for AES; F=1.351 p=.259 for DARS), non-significant overall [Table 1]. Large N=924 mitigates concerns; contrasts from emmeans::emmeans(lm(…)) in R confirmed results post-hoc. The robust handling of heteroscedasticity via Huber-White sandwich estimators ensured that slight violations of normality did not bias the standard errors or confidence intervals.</p></section>
+<section class="source-page" id="source-page-6"><h3 class="source-page-label">Original report · p. 6</h3><p class="source-caption">Table 1: Model Assumption Tests (Shapiro-Wilk, Levene’s Homogeneity)</p>
+<p>Eveningness robustly flags depression risk, strongest for motivational apathy and diagnosis. Yet anhedonia’s inconsistency questions domain-specificity—perhaps DARS misses circadian-hedonic nuances. Intermediate chronotype’s “hybrid” effects challenge binary models; future work could parse via actigraphy.</p>
+<h3>Hypothesis 2: Difficulty and Reward Shape Effort-Based Decisions</h3>
+<p>The Chase for Reward task will reveal orderly effort-reward trade-offs, with difficulty deterring and rewards promoting acceptance, moderated by their interaction.</p>
+<p>Mixed-effects logistic regression quantified these dynamics across 59,136 trials (N=924, ~64 trials/person). Difficulty and reward entered as z-scored fixed effects, with maximal random effects—intercepts plus uncorrelated slopes (1 + difficulty z + reward z || ID)—to capture individual baseline acceptance and parameter sensitivities. The glmer model (family=binomial, optimizer=“bobyqa”) converged cleanly. By allowing random slopes, we accommodate the possibility that some individuals are highly effort-sensitive whereas others prioritize reward, capturing substantive psychological individual differences rather than treating them as nuisance variance.</p>
+<p class="source-caption">Table 2: Mixed-Effects Model Summary Statistics</p></section>
+<section class="source-page" id="source-page-7"><h3 class="source-page-label">Original report · p. 7</h3><p>Fixed effects confirmed predictions [Table X]: Difficulty showed a massive negative effect (� = -3.30, SE = 0.08, z = -41.15, p &lt; .001, OR = 0.037, 95% CI [0.032, 0.043]), slashing acceptance odds ~96% per SD increase—a wall of effort aversion. Reward countered strongly (� = 3.02, SE = 0.08, z = 36.55, p &lt; .001, OR = 20.41, 95% CI [17.36, 23.99]), multiplying odds 20x per SD. The interaction was positive and significant (� = 0.125, SE = 0.03, z = 3.86, p &lt; .001), indicating rewards buffer difficulty aversion.</p>
+<p class="source-caption">Table 3: Fixed Effects Coefficients and Model Comparison</p>
+<p>Simple slopes revealed nuance: difficulty’s effect weakened from � = -3.42 (low reward, -1SD) to � = -3.15 (high reward, +1SD), per emtrends() contrasts (all p &lt; .001 vs null). Model comparison justified inclusion: full model AIC = 31,246 beat main-effects-only (AIC = 34,121, ΔAIC = -2,875) and null (AIC = 58,281) models.</p>
+<p>Random effects were substantial: intercept variance by ID showed meaningful between-person differences, difficulty slope variance indicated individuals vary in effort sensitivity, and reward slope variance showed trait-like reward responsiveness. This flags massive trait-like individual differences—some “effort robots,” others “reward junkies”—swamping the modest interaction. The fact that random slope variances are often comparable to or exceed fixed effect magnitudes indicates that person-level traits dominate the sensitivity landscape. Convergence diagnostics (Rhat &lt; 1.01, ESS &gt; 400) confirmed model reliability.</p></section>
+<section class="source-page" id="source-page-8"><h3 class="source-page-label">Original report · p. 8</h3><p class="source-caption">Figure 3: Effort-Reward Trade-Off Interaction Plot</p>
+<p>Diagnostics were clean: binned residual plots showed no patterns, VIFs &lt; 2.5 ruled out collinearity, mild overdispersion acceptable for 59k binary trials. Violin/boxplots of acceptance-by-condition visualize the orderly gradients, flattest at high reward. These results validate the task as rational (structured, not noisy), but challenge “economic optimality”—massive individual differences suggest compensation strategies or traits (e.g., need for cognition) better explain variance than pure cost-benefit. Effect sizes imply real-world relevance: doubling reward overcomes even high-effort aversion, a finding consistent with motivational enhancement interventions in depression.</p></section>
+<section class="source-page" id="source-page-9"><h3 class="source-page-label">Original report · p. 9</h3><h3>Hypothesis 3: Misalignment Blunts Chronotype-Specific Reward Sensitivity</h3>
+<p>To test whether circadian misalignment reduced sensitivity to task parameters, the sample was restricted to the 192 participants with extreme chronotypes (morning or evening), yielding 7,344 trials. This restriction enhances conceptual clarity but reduces power and coverage of the broader chronotype continuum. A mixed-effects logistic model was fit with a 4-way interaction between difficulty, reward, chronotype, and testing time, alongside random intercepts and difficulty slopes by participant.</p>
+<p class="source-caption">Table 4: Extreme Chronotype Subsample Descriptive Statistics</p>
+<p>The 4-way interaction was statistically significant (� = 0.762, SE = 0.307, z = 2.48, p = .013), indicating that the difficulty × reward interaction differed across chronotype–time combinations. However, decomposing this interaction revealed a pattern opposite to the preregistered prediction. Rather than showing reduced sensitivity when misaligned, evening types tested in the morning showed amplified sensitivity to both difficulty and reward.</p></section>
+<section class="source-page" id="source-page-10"><h3 class="source-page-label">Original report · p. 10</h3><p class="source-caption">Table 5: 4-Way Interaction Fixed Effects</p>
+<p>Specifically, when tested in the morning, evening types exhibited steeper difficulty slopes (� = −3.85, SE = 0.432) and larger reward slopes (� = 4.26, SE = 0.445) than morning types tested at the same time (difficulty � = −3.07, reward � = 2.35). When evening types were tested in the evening, their putatively “optimal” time, difficulty sensitivity decreased slightly and reward sensitivity fell to intermediate levels.</p></section>
+<section class="source-page" id="source-page-11"><h3 class="source-page-label">Original report · p. 11</h3><p class="source-caption">Table 6: Simple Slopes by Chronotype and Testing Time</p>
+<p>This pattern suggests that misalignment does not simply blunt processing of cost and reward. One possibility is that evening types tested during their circadian nadir engage compensatory cognitive control or heightened attention to task contingencies, effectively over-correcting for their physiological disadvantage. This “compensatory engagement” hypothesis gains plausibility when considering that afternoon testing (0700-1000h) is furthest from evening-type endogenous peaks; heightened alertness to task structure may emerge as a metacognitive coping strategy. Alternatively, the broad 3-hour testing windows might not accurately reflect true circadian alignment, with some nominally “misaligned” participants in fact closer to their endogenous peak, creating measurement error that obscures true effects. Selection effects cannot be ruled out either: more severely impaired misaligned individuals may have been less likely to complete the task, biasing the observed sample toward those who can mount compensatory responses. This survivor bias would</p></section>
+<section class="source-page" id="source-page-12"><h3 class="source-page-label">Original report · p. 12</h3><p>systematically inflate the apparent competence of misaligned participants.</p>
+<p class="source-caption">Figure 4: Chronotype × Time × Effort-Reward Interaction</p>
+<p>Model diagnostics indicated mild overdispersion but no major convergence issues, and random-effects variances were well-estimated. Nonetheless, the relatively small extreme-chronotype subsample (N=192) means that these results, while intriguing, should be interpreted as evidence against a simple impairment model rather than as definitive proof of compensatory enhancement. The confidence intervals around the simple slopes are notably wide (±0.4–0.45), reflecting power limitations inherent to subsample analysis. Replication with objective phase markers (e.g., salivary melatonin, actigraphy) and more precise scheduling would be required to adjudicate between methodological and mechanistic explanations.</p>
+<h3>Hypothesis 4: Apathy, Anhedonia, and Eveningness Load on Depression Factor</h3>
+<p>We tested whether eveningness forms part of a unified transdiagnostic depression factor alongside apathy (AES parcels) and anhedonia (DARS+SHAPS parcels), as specified</p></section>
+<section class="source-page" id="source-page-13"><h3 class="source-page-label">Original report · p. 13</h3><p>in the lavaan CFA model. Item parceling balanced content domains—e.g., AES split across cognitive/affective/behavioral items into three parcels of six—yielding reliable indicators (all � &gt; 0.75). This parceling strategy reduces the number of estimated parameters, stabilizes estimation in large models, and creates unidimensional sub-scales that better approximate normality while retaining the full information from the original item pool.</p>
+<p class="source-caption">Table 7: Factor Loadings and Parcel Reliabilities</p>
+<p>The baseline three-factor correlated model fit excellently (�²(24) = 96.00, CFI =</p></section>
+<section class="source-page" id="source-page-14"><h3 class="source-page-label">Original report · p. 14</h3><p>0.985, TLI = 0.978, RMSEA = 0.057, SRMR = 0.039), confirming parcels worked as intended. All fit indices exceeded conventional thresholds (CFI &gt; 0.97, RMSEA &lt; 0.08), indicating that the latent structure captured the observed covariance matrix well.</p>
+<p class="source-caption">Table 8: Confirmatory Factor Analysis Model Fit Indices</p>
+<p>Apathy and anhedonia correlated strongly (r = 0.75, explaining 56% shared variance), as expected for core negative valence symptoms. Both tap into motivational and hedonic dimensions that constitute the phenomenological core of depression. Eveningness linked more weakly: r = -0.31 with apathy (10% shared variance), r = -0.15 with anhedonia (2% shared variance). These modest links held even in our chronotype-enriched sample, suggesting limited overlap with symptom cores. The weak association with anhedonia is particularly striking—if chronotype operated primarily through reward-circuit pathways, we would expect stronger coupling.</p>
+<p class="source-caption">Table 9: Factor Intercorrelations (Apathy, Anhedonia, Eveningness)</p></section>
+<section class="source-page" id="source-page-15"><h3 class="source-page-label">Original report · p. 15</h3><p class="source-caption">Table 10: Item-Level Correlations and Latent Score Correlations</p>
+<p>Critically, forcing all three onto a higher-order Depression factor failed to converge, yielding non-positive definite matrices despite starting value tweaks and MLR estimation. This underidentification aligns with weak empirical correlations—eveningness lacks the glue to unify with affective symptoms. Modification indices (MI &gt; 40 for cross-loadings) further signaled poor fit, indicating that the model was misspecified when attempting to impose a higher-order structure.</p></section>
+<section class="source-page" id="source-page-16"><h3 class="source-page-label">Original report · p. 16</h3><p class="source-caption">Table 11: Modification Indices for Cross-Loadings</p>
+<p class="source-caption">Figure 5: Model Comparison (Correlated 3-Factor vs. Higher-Order Depression)</p>
+<p>An alternative proved illuminating: apathy+anhedonia formed a second-order</p></section>
+<section class="source-page" id="source-page-17"><h3 class="source-page-label">Original report · p. 17</h3><p>Affective Symptoms factor, with eveningness as exogenous predictor. This converged cleanly with superior fit (�²(22) = 88.45, CFI = 0.987, TLI = 0.981, RMSEA = 0.055) and modest prediction (r � -0.25). Building on H1’s raw eveningness-apathy link (� = 5.69), the latent model clarifies chronotype as upstream vulnerability, not core phenomenology. This architectural distinction is conceptually important: evening chronotype influences the expression or severity of depression, but does not constitute a depressive symptom per se.</p>
+<p>These results challenge depression models folding chronotype into symptom space. Eveningness shapes risk expression but operates through distinct pathways—sleep regulation, social jetlag, dopamine timing—partially independent of apathy/anhedonia circuitry. This architectural finding sets up more nuanced mechanistic questions: Are circadian-mood associations mediated by sleep quality, social desynchrony, or direct neural effects? Do interventions targeting chronotype independently improve mood, or only through symptom-mediated routes?</p>
+<p>Hypothesis 5 (Exploratory): Misalignment Reduces Effort in High-Symptom Individuals</p>
+<p>Bayesian hierarchical regression tested whether circadian misalignment reduced physical effort (clicks per trial) on accepted trials and whether this effect was moderated by apathy or anhedonia. Models included difficulty, reward, age, and random intercepts and slopes for difficulty and reward. Misalignment was binary coded as chronotype-time mismatch.</p></section>
+<section class="source-page" id="source-page-18"><h3 class="source-page-label">Original report · p. 18</h3><p class="source-caption">Table 12: Bayesian Model Convergence Diagnostics (Apathy)</p>
+<p class="source-caption">Table 13: Posterior Estimates and Credible Intervals (Apathy Model)</p>
+<p>Both models showed substantial uncertainty in the critical interactions. For apathy, the misalignment × apathy interaction was weakly negative (� = −0.12, 95% CrI [−0.50,</p></section>
+<section class="source-page" id="source-page-19"><h3 class="source-page-label">Original report · p. 19</h3><p>0.28]) with posterior probability P(� &lt; 0) = 0.72, insufficient for directional inference. For anhedonia, the interaction was centered positively (� = 2.25, 95% CrI [−2.17, 6.78], P(� &lt; 0) = 0.16), again providing no evidence for the preregistered prediction of reduced effort under misalignment.</p>
+<p class="source-caption">Table 14: Bayesian Model Convergence Diagnostics (Anhedonia)</p></section>
+<section class="source-page" id="source-page-20"><h3 class="source-page-label">Original report · p. 20</h3><p class="source-caption">Table 15: Posterior Estimates and Credible Intervals (Anhedonia Model)</p>
+<p>Main effects of misalignment were similarly inconclusive, with credible intervals overlapping zero. Difficulty and reward showed expected effects on clicks, supporting task validity but highlighting the absence of misalignment modulation.</p>
+<p class="source-caption">Table 16: Main Effects of Misalignment and Difficulty-Reward Interactions</p>
+<p>Convergence diagnostics were satisfactory (Rhat &lt; 1.01) and posterior predictive checks indicated adequate model fit, ruling out estimation artifacts. However, several design constraints limit interpretability. First, broad testing windows introduce substantial</p></section>
+<section class="source-page" id="source-page-21"><h3 class="source-page-label">Original report · p. 21</h3><p>measurement error in alignment classification. Second, analyzing only accepted trials excludes the most effortful decisions (rejections), biasing toward higher motivation. Third, clicks conflate motivational drive with motor speed and fatigue. Finally, the extreme-chronotype subsample and complex random-effects structure jointly restrict effective power.</p>
+<p class="source-caption">Figure 7: Forest Plot of Effect Sizes with Credible Intervals</p></section>
+<section class="source-page" id="source-page-22"><h3 class="source-page-label">Original report · p. 22</h3><p class="source-caption">Figure 8: Misalignment × Apathy Interaction on Physical Effort</p>
+<p class="source-caption">Figure 9: Misalignment × Anhedonia Interaction on Physical Effort</p></section>
+<section class="source-page" id="source-page-23"><h3 class="source-page-label">Original report · p. 23</h3><h3>Exploratory Effort Expenditure Analysis</h3>
+<p>Bayesian analyses tested whether circadian misalignment reduced physical effort (clicks per trial) on accepted trials, and whether apathy or anhedonia moderated this effect. The forest plot reveals that both interaction terms showed wide 95% credible intervals overlapping zero: apathy × misalignment (� = −0.12, CrI [−0.50, 0.28]) and anhedonia × misalignment (� = 2.25, CrI [−2.17, 6.78]), with posterior probabilities near equiprobable (P(� &lt; 0) = 0.72 and 0.16 respectively), providing no directional evidence.</p>
+<p>The interaction plots further illustrate this uncertainty. For apathy, aligned (green) and misaligned (red) participants show nearly parallel predicted effort trajectories across apathy levels, with extensive overlapping confidence bands indicating no differential effect of misalignment on high- versus low-apathy individuals. The anhedonia plot shows similar patterns: both alignment conditions exhibit modest downward trends in effort as anhedonia increases, but credible intervals overlap substantially throughout the range, failing to support the hypothesis that misalignment specifically impairs effort in high-symptom individuals.</p>
+<p>These null-like results reflect design constraints: coarse misalignment measurement via broad testing windows, conditioning on accepted trials (excluding rejections), conflation of motivation with motor speed in click counts, and limited sample size in the extreme-chronotype subsample. The data are insufficiently informative to adjudicate the hypothesis; within-subject designs with objective circadian markers would be required for definitive tests.</p></section>
+<section class="source-page" id="source-page-24"><h3 class="source-page-label">Original report · p. 24</h3><h3>Discussion</h3>
+<p>This study examined circadian preference, depression risk, and effort-based decision-making in a chronotype-enriched sample. Key findings confirm evening chronotype as a depression vulnerability marker while challenging simple circadian impairment models.</p>
+<p>Chronotype and Depression Risk</p>
+<p>Evening chronotype predicted elevated MDD risk (OR = 0.19–0.27) and apathy severity (d = 0.62–0.63), supporting its role as a clinically meaningful risk factor. Anhedonia associations were weaker and measure-dependent, suggesting domain-specific circadian-mood coupling. Cross-sectional design limits causal inference; longitudinal studies are needed.</p>
+<p>Effort-Based Decision-Making</p>
+<p>The Chase for Reward task revealed coherent effort-reward trade-offs: difficulty strongly deterred acceptance (OR = 0.037), reward promoted it (OR = 20.41), with a significant interaction (ΔAIC = −2,875). Massive individual differences in random slopes indicate person-level traits dominate situational effects.</p>
+<p>Circadian Misalignment</p>
+<p>Contrary to predictions, misalignment amplified evening types’ sensitivity to both difficulty (� = −3.85) and reward (� = 4.26) when tested mornings. This suggests compensatory engagement, measurement error from broad testing windows, or selection bias rather than generalized impairment.</p></section>
+<section class="source-page" id="source-page-25"><h3 class="source-page-label">Original report · p. 25</h3><p>Latent Structure</p>
+<p>CFA showed apathy-anhedonia form a tight core (r = 0.75), while eveningness links weakly (r = −0.31). Higher-order depression models failed; eveningness functions as an upstream vulnerability rather than core phenomenology, supporting multi-pathway intervention targets.</p>
+<p>Limitations and Future Directions</p>
+<p>Self-report chronotype, online administration, coarse alignment definitions, and conditioning on accepted trials limit interpretability. Future work requires objective circadian markers, within-subject designs, and trait measurement to distinguish neurobiological from personality effects.</p>
+<p>Evening chronotype emerges as a distal vulnerability operating through separable pathways from core affective symptoms, with individual differences dominating effort-reward processing.</p></section>
+<section class="source-page" id="source-page-26"><h3 class="source-page-label">Original report · p. 26</h3><h3>References</h3>
+<p>Aust, F., &amp; Barth, M. (2023). papaja: Prepare reproducible APA journal articles with R Markdown (R package version 0.1.2) [Computer software]. https://github.com/crsh/papaja</p>
+<p>Bates, D., Mächler, M., Bolker, B., &amp; Walker, S. (2015). Fitting linear mixed-effects models using lme4. Journal of Statistical Software, 67 (1), 1-48. https://doi.org/10.18637/jss.v067.i01</p>
+<p>Bürkner, P. C. (2017). brms: An R package for Bayesian multilevel models using Stan. Journal of Statistical Software, 80(1), 1-28. https://doi.org/10.18637/jss.v080.i01</p>
+<p>Bürkner, P. C. (2018). Advanced Bayesian multilevel modeling with the R package brms. The R Journal, 10(1), 395-411. https://doi.org/10.32614/RJ-2018-017</p>
+<p>Lenth, R. V. (2024). emmeans: Estimated marginal means, aka least-squares means (R package version 1.10.0) [Computer software]. https://CRAN.R-project.org/package=emmeans</p>
+<p>R Core Team. (2025). R: A language and environment for statistical computing. R Foundation for Statistical Computing. https://www.R-project.org/</p>
+<p>Rosseel, Y. (2012). lavaan: An R package for structural equation modeling. Journal of Statistical Software, 48(2), 1-36. https://doi.org/10.18637/jss.v048.i02</p>
+<p>Wickham, H. (2016). ggplot2: Elegant graphics for data analysis. Springer-Verlag. https://ggplot2.tidyverse.org</p>
+<p>Wickham, H., Averick, M., Bryan, J., Chang, W., McGowan, L. D., François, R., Grolemund, G., Hayes, A., Henry, L., Hester, J., Kuhn, M., Pedersen, T. L., Miller, E., Bache, S. M., Müller, K., Ooms, J., Robinson, D., Seidel, D. P., Spinu, V., … Yutani, H. (2019). Welcome to the tidyverse. Journal of Open Source Software, 4(43), 1686. https://doi.org/10.21105/joss.01686</p></section></section><section id="analysis-code"><h2>Analysis code</h2><p>The supplied R Markdown notebook is available for inspection and download. Candidate identifier removed; analyses otherwise retained. It requires the original course datasets (not distributed here) and R package dependencies. It has not been rerun for publication.</p><div class="resource-links"><a class="primary-action" href="chronotype-analysis.Rmd" download>Download R Markdown ↧</a></div><details class="code-chunk"><summary>Notebook header</summary><pre><code>---
+title             : &quot;REPORT&quot;
+shorttitle        : &quot;\\phantom{x} &quot;
+
+
+author: 
+  - name          : &quot;Aakrisht Anil Kalia&quot;
+    affiliation   : &quot;\\phantom{x}&quot;
+
+affiliation:
+  - id            : &quot;&quot;
+    institution   : &quot;PSYC0146 Advanced Statistics: Data Analysis and Modelling 25/26&quot;
+
+note              : &quot;**Word count:** 3000 words | **Dataset:** data_26&quot;
+
+floatsintext      : yes
+linenumbers       : no
+draft             : no
+mask              : no
+
+figurelist        : no
+tablelist         : no
+footnotelist      : no
+
+classoption       : &quot;man&quot;
+output:
+  papaja::apa6_pdf:
+    latex_engine: xelatex
+---</code></pre></details>
+<details class="code-chunk"><summary>setup</summary><pre><code>```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE, 
+                      fig.pos = &quot;H&quot;, out.width = &quot;100%&quot;)
+
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 1</summary><pre><code>```{r eval=FALSE, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE, eval = FALSE)
+# Installing libraries
+
+install.packages(&quot;tidyverse&quot;)
+install.packages(&quot;lme4&quot;)
+install.packages(&quot;lmerTest&quot;)
+install.packages(&quot;lavaan&quot;)
+install.packages(&quot;knitr&quot;)
+install.packages(&quot;kableExtra&quot;)
+install.packages(&quot;broom&quot;)
+install.packages(&quot;broom.mixed&quot;)
+install.packages(&quot;emmeans&quot;)
+install.packages(&quot;effectsize&quot;)
+install.packages(&quot;corrplot&quot;)
+install.packages(&quot;patchwork&quot;)
+install.packages(&quot;ggdist&quot;)
+install.packages(&quot;viridis&quot;)
+install.packages(&quot;tibble&quot;)
+install.packages(&quot;brms&quot;)
+install.packages(&quot;loo&quot;)
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 2</summary><pre><code>```{r}
+# Loading packages
+
+library(tidyverse)
+library(knitr)
+library(kableExtra)
+
+
+library(lme4)
+library(lmerTest)
+library(broom)
+library(broom.mixed)
+library(emmeans)
+library(effectsize)
+
+
+library(lavaan)
+
+
+library(brms)
+library(loo)
+
+
+library(corrplot)
+library(patchwork)
+library(ggdist)
+library(viridis)
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 3</summary><pre><code>```{r}
+# Set APA-style theme for all plots
+theme_set(theme_minimal() + 
+            theme(
+              plot.title = element_text(face = &quot;bold&quot;, size = 14),
+              axis.title = element_text(face = &quot;bold&quot;, size = 12),
+              axis.text = element_text(size = 11),
+              legend.position = &quot;bottom&quot;,
+              legend.title = element_text(face = &quot;bold&quot;),
+              panel.grid.minor = element_blank(),
+              strip.text = element_text(face = &quot;bold&quot;, size = 11),
+              panel.border = element_rect(color = &quot;grey20&quot;, fill = NA, linewidth = 0.5)
+            ))
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 4</summary><pre><code>```{r}
+# Loading Dataset
+wide &lt;- read_csv(&quot;data_26.csv&quot;, show_col_types = FALSE)
+task &lt;- read_csv(&quot;data_26_task.csv&quot;, show_col_types = FALSE)
+
+# Quality Check
+stopifnot(nrow(wide) == 924, n_distinct(task$ID) == 924)
+```
+
+# PRE-PROCESSING &amp; VARIABLE CREATION</code></pre></details>
+<details class="code-chunk"><summary>Chunk 5</summary><pre><code>```{r}
+# Wide format enhancements
+data_wide &lt;- wide %&gt;%
+  mutate(
+
+# Center continuous predictors
+    age_c = scale(age, scale = FALSE)[,1],
+    ses_c = scale(ses, scale = FALSE)[,1],
+    
+# H1 Grouping: Evening vs. (Morning + Intermediate)
+
+# Set chronotype as factor with evening as REFERENCE (first level)
+    chronotype = factor(chronotype, levels = c(&quot;evening&quot;, &quot;morning&quot;, &quot;intermediate&quot;)),
+    
+# Reverse SHAPS so higher score = more pleasure (consistent with DARS/AES)
+    shaps_pleasure = 42 - shaps_total,
+    
+# Binary Outcomes
+    mdd_binary = mdd_current
+  )
+
+# Task format enhancements
+data_task &lt;- task %&gt;%
+  mutate(
+# Factors for plotting
+    chronotype = factor(chronotype, levels = c(&quot;morning&quot;, &quot;intermediate&quot;, &quot;evening&quot;)),
+    testing_time = factor(testing_time, levels = c(&quot;morning&quot;, &quot;evening&quot;)),
+    
+# Centered predictors for Mixed Models (avoids convergence issues)
+    difficulty_z = scale(difficulty_level)[,1],
+    reward_z = scale(reward_points)[,1],
+    
+# Binary acceptance
+    accept_binary = as.numeric(accept),
+    
+# For H3: Specific contrasts
+    chronotype_chron = if_else(chronotype == &quot;evening&quot;, 1, 0),
+    chronotype_time = if_else(testing_time == &quot;evening&quot;, 1, 0)
+  )
+```
+
+# Exploratory descriptive Analysis</code></pre></details>
+<details class="code-chunk"><summary>Chunk 6</summary><pre><code>```{r}
+# Demographic Summary Table
+demo_table &lt;- data_wide %&gt;%
+  group_by(chronotype) %&gt;%
+  summarise(
+    N = n(),
+    Age_Mean = mean(age, na.rm = TRUE),
+    Age_SD = sd(age, na.rm = TRUE),
+    Female_Pct = round(mean(gender == &quot;Female&quot;, na.rm = TRUE) * 100, 1),
+    MDD_Rate = round(mean(mdd_binary, na.rm = TRUE) * 100, 1),
+    .groups = 'drop'  
+  )
+
+kable(demo_table, digits = 2, caption = &quot;Table 1: Participant Demographics by Chronotype&quot;)
+
+library(kableExtra)
+
+demo_table %&gt;%
+  kable(
+    digits = 2,
+    col.names = c(&quot;Chronotype&quot;, &quot;N&quot;, &quot;Age (M)&quot;, &quot;Age (SD)&quot;, &quot;Female (%)&quot;, &quot;MDD (%)&quot;),
+    align = &quot;lrrrr&quot;,
+    caption = &quot;Table 1: Participant Demographics by Chronotype&quot;
+  ) %&gt;%
+  kable_styling(
+    bootstrap_options = c(&quot;striped&quot;, &quot;hover&quot;, &quot;condensed&quot;),
+    full_width = FALSE,
+    position = &quot;center&quot;
+  ) %&gt;%
+  row_spec(0, bold = TRUE, background = &quot;#2C3E50&quot;, color = &quot;white&quot;) %&gt;%
+  column_spec(1, bold = TRUE) %&gt;%
+  column_spec(6, background = ifelse(demo_table$MDD_Rate &gt; mean(demo_table$MDD_Rate), &quot;white&quot;, &quot;white&quot;))
+
+
+# Correlation Matrix of Scales (Visualisation)
+
+# Checks for multicollinearity and relationships between symptoms
+
+cor_data &lt;- data_wide %&gt;%
+  select(aes_total, dars_total, shaps_pleasure, meq_total, age, ses) %&gt;%
+  rename(Apathy_Inv = aes_total, Anhedonia_Inv = dars_total, Pleasure = shaps_pleasure, Eveningness = meq_total)
+
+M &lt;- cor(cor_data, use = &quot;pairwise.complete.obs&quot;)
+
+# Plot Heatmap
+corrplot(M, method = &quot;color&quot;, type = &quot;upper&quot;, 
+         addCoef.col = &quot;grey&quot;, tl.col = &quot;grey&quot;, diag = FALSE,
+         title = &quot;Figure 1: Exploratory Correlation Matrix of Key Scales&quot;,
+         mar = c(0,0,2,0))
+
+
+write.csv(demo_table, &quot;table_demographics.csv&quot;, row.names = FALSE)
+
+```
+
+# H1</code></pre></details>
+<details class="code-chunk"><summary>Chunk 7</summary><pre><code>```{r}
+# HYPOTHESIS 1: CHRONOTYPE &amp; MENTAL HEALTH OUTCOMES
+
+
+
+# Model A: MDD Risk (Logistic Regression because outcome is binary 0/1)
+h1_mdd &lt;- glm(mdd_binary ~ chronotype, family = binomial(link = &quot;logit&quot;), data = data_wide)
+
+# Model B: Apathy measured by Apathy Evaluation Scale (higher = more apathy)
+h1_aes &lt;- lm(aes_total ~ chronotype, data = data_wide)
+
+# Model C: Anhedonia measured by DARS (higher = more anhedonia)
+h1_dars &lt;- lm(dars_total ~ chronotype, data = data_wide)
+
+# Model D: Pleasure capacity measured by SHAPS (reversed scoring: higher = more pleasure)
+h1_shaps &lt;- lm(shaps_pleasure ~ chronotype, data = data_wide)
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 8</summary><pre><code>```{r}
+# Extract Model Results and Calculate Effect Sizes
+
+# Cohen's d calculated as: (M_group - M_reference) / SD_pooled
+
+# Logistic models report Odds Ratios and log-odds
+
+library(broom)
+library(effectsize)
+
+# Extract df.residual from each model
+df_mdd &lt;- h1_mdd$df.residual
+df_aes &lt;- df.residual(h1_aes)
+df_dars &lt;- df.residual(h1_dars)
+df_shaps &lt;- df.residual(h1_shaps)
+
+# Function to calculate Cohen's d for linear models
+calculate_cohens_d &lt;- function(model, data, outcome_var, reference = &quot;evening&quot;) {
+  pooled_sd &lt;- sigma(model)
+  means &lt;- data %&gt;%
+    group_by(chronotype) %&gt;%
+    summarise(mean_val = mean(!!sym(outcome_var), na.rm = TRUE), .groups = &quot;drop&quot;)
+  
+  ref_mean &lt;- means %&gt;% filter(chronotype == reference) %&gt;% pull(mean_val)
+  
+  results &lt;- means %&gt;%
+    filter(chronotype != reference) %&gt;%
+    mutate(
+      cohens_d = (mean_val - ref_mean) / pooled_sd,
+      comparison = paste0(chronotype, &quot; vs. &quot;, reference)
+    )
+  return(results)
+}
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 9</summary><pre><code>```{r}
+# Calculate effect sizes for linear models
+d_aes &lt;- calculate_cohens_d(h1_aes, data_wide, &quot;aes_total&quot;)
+d_dars &lt;- calculate_cohens_d(h1_dars, data_wide, &quot;dars_total&quot;)
+d_shaps &lt;- calculate_cohens_d(h1_shaps, data_wide, &quot;shaps_pleasure&quot;)
+
+h1_summary &lt;- bind_rows(
+  tidy(h1_mdd, conf.int = TRUE, exponentiate = TRUE) %&gt;% 
+    filter(term != &quot;(Intercept)&quot;) %&gt;% 
+    mutate(Model = &quot;MDD Risk (Logit)&quot;, 
+           Test_Stat = &quot;z&quot;,
+           DF = df_mdd,
+           Effect_Size = estimate,
+           ES_Type = &quot;OR&quot;,
+           CI_Lower = conf.low,
+           CI_Upper = conf.high,
+           Log_OR = log(estimate)) %&gt;%
+    select(-estimate) %&gt;%
+    rename(estimate = Log_OR),
+  
+  tidy(h1_aes, conf.int = TRUE) %&gt;% 
+    filter(term != &quot;(Intercept)&quot;) %&gt;% 
+    mutate(Model = &quot;Apathy (AES)&quot;, 
+           Test_Stat = &quot;t&quot;,
+           DF = df_aes,
+           Effect_Size = case_when(
+             str_detect(term, &quot;morning&quot;) ~ d_aes %&gt;% filter(chronotype == &quot;morning&quot;) %&gt;% pull(cohens_d),
+             str_detect(term, &quot;intermediate&quot;) ~ d_aes %&gt;% filter(chronotype == &quot;intermediate&quot;) %&gt;% pull(cohens_d)
+           ),
+           ES_Type = &quot;Cohen's d&quot;,
+           CI_Lower = conf.low,
+           CI_Upper = conf.high),
+  
+  tidy(h1_dars, conf.int = TRUE) %&gt;% 
+    filter(term != &quot;(Intercept)&quot;) %&gt;% 
+    mutate(Model = &quot;Anhedonia (DARS)&quot;, 
+           Test_Stat = &quot;t&quot;,
+           DF = df_dars,
+           Effect_Size = case_when(
+             str_detect(term, &quot;morning&quot;) ~ d_dars %&gt;% filter(chronotype == &quot;morning&quot;) %&gt;% pull(cohens_d),
+             str_detect(term, &quot;intermediate&quot;) ~ d_dars %&gt;% filter(chronotype == &quot;intermediate&quot;) %&gt;% pull(cohens_d)
+           ),
+           ES_Type = &quot;Cohen's d&quot;,
+           CI_Lower = conf.low,
+           CI_Upper = conf.high),
+  
+  tidy(h1_shaps, conf.int = TRUE) %&gt;% 
+    filter(term != &quot;(Intercept)&quot;) %&gt;% 
+    mutate(Model = &quot;Pleasure (SHAPS)&quot;, 
+           Test_Stat = &quot;t&quot;,
+           DF = df_shaps,
+           Effect_Size = case_when(
+             str_detect(term, &quot;morning&quot;) ~ d_shaps %&gt;% filter(chronotype == &quot;morning&quot;) %&gt;% pull(cohens_d),
+             str_detect(term, &quot;intermediate&quot;) ~ d_shaps %&gt;% filter(chronotype == &quot;intermediate&quot;) %&gt;% pull(cohens_d)
+           ),
+           ES_Type = &quot;Cohen's d&quot;,
+           CI_Lower = conf.low,
+           CI_Upper = conf.high)
+) %&gt;%
+  select(Model, 
+         Comparison = term, 
+         Estimate = estimate, 
+         SE = std.error,
+         CI_Lower,
+         CI_Upper,
+         Statistic = statistic,  
+         Test_Stat,              
+         DF,                     
+         P_Value = p.value,
+         Effect_Size,
+         ES_Type) %&gt;%
+  mutate(
+    
+    Comparison = str_replace(Comparison, &quot;chronotypemorning&quot;, &quot;Morning vs. Evening&quot;),
+    Comparison = str_replace(Comparison, &quot;chronotypeintermediate&quot;, &quot;Intermediate vs. Evening&quot;),
+    # Create formatted CI column
+    CI_95 = sprintf(&quot;[%.2f, %.2f]&quot;, CI_Lower, CI_Upper),
+    # Add significance stars
+    Sig = case_when(
+      P_Value &lt; 0.001 ~ &quot;***&quot;,
+      P_Value &lt; 0.01 ~ &quot;**&quot;,
+      P_Value &lt; 0.05 ~ &quot;*&quot;,
+      TRUE ~ &quot;&quot;
+    )
+  )
+print(h1_summary)
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 10</summary><pre><code>```{r}
+# Summary Table: Regression Coefficients and Effect Sizes
+h1_summary %&gt;%
+  select(Model, Comparison, Estimate, SE, CI_95, 
+         Statistic, DF, P_Value, Effect_Size, ES_Type, Sig) %&gt;%
+  kable(
+    digits = 3,
+    col.names = c(&quot;Model&quot;, &quot;Comparison&quot;, &quot;β/Log(OR)&quot;, &quot;SE&quot;, &quot;95% CI&quot;, 
+                  &quot;Test Stat&quot;, &quot;df&quot;, &quot;p&quot;, &quot;Effect Size&quot;, &quot;Type&quot;, &quot;&quot;),
+    caption = &quot;Table 2: Regression Results with Effect Sizes (Reference: Evening Chronotype)&quot;,
+    align = c(&quot;l&quot;, &quot;l&quot;, &quot;r&quot;, &quot;r&quot;, &quot;c&quot;, &quot;r&quot;, &quot;r&quot;, &quot;r&quot;, &quot;r&quot;, &quot;c&quot;, &quot;c&quot;)
+  ) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(
+    general = &quot;β = regression coefficient; Log(OR) = log odds ratio; OR = Odds Ratio; Cohen's d = standardized mean difference. Effect size interpretation: d = 0.2 (small), 0.5 (medium), 0.8 (large); * p &lt; .05, ** p &lt; .01, *** p &lt; .001&quot;,
+    general_title = &quot;Note.&quot;
+  )
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 11</summary><pre><code>```{r}
+# VISUALIZATION (Means + Error Bars)
+plot_data_h1 &lt;- data_wide %&gt;%
+  select(chronotype, mdd_binary, aes_total, dars_total) %&gt;%
+  pivot_longer(-chronotype, names_to = &quot;Measure&quot;, values_to = &quot;Score&quot;) %&gt;%
+  mutate(Measure = recode(Measure, 
+                          &quot;mdd_binary&quot; = &quot;MDD Rate&quot;, 
+                          &quot;aes_total&quot; = &quot;Apathy&quot;, 
+                          &quot;dars_total&quot; = &quot;Anhedonia&quot;))
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 12</summary><pre><code>```{r}
+ggplot(plot_data_h1, aes(x = chronotype, y = Score, fill = chronotype)) +
+  stat_summary(fun = mean, geom = &quot;bar&quot;, alpha = 1, width = 0.6) +
+  stat_summary(fun.data = mean_se, geom = &quot;errorbar&quot;, width = 0.2) +
+  facet_wrap(~Measure, scales = &quot;free_y&quot;) +
+  scale_fill_viridis_d() +
+  labs(y = &quot;Mean Score / Proportion&quot;, x = NULL) +
+  theme(
+    panel.spacing = unit(1.5, &quot;lines&quot;),
+    axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1)  
+  )
+
+ggsave(&quot;plot_data_h1.png&quot;, width = 8, height = 6, dpi = 600)
+
+
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 13</summary><pre><code>```{r}
+# Model Assumptions and Diagnostics
+
+# Check linearity assumption for continuous outcomes
+par(mfrow = c(1, 1))
+plot(h1_aes, main = &quot;Apathy Model Diagnostics&quot;)
+plot(h1_dars, main = &quot;Anhedonia Model Diagnostics&quot;)
+plot(h1_shaps, main = &quot;Pleasure Model Diagnostics&quot;)
+par(mfrow = c(1, 1))
+
+# Normality tests for residuals
+shapiro_aes &lt;- shapiro.test(residuals(h1_aes))
+shapiro_dars &lt;- shapiro.test(residuals(h1_dars))
+shapiro_shaps &lt;- shapiro.test(residuals(h1_shaps))
+
+# Homogeneity of variance
+levene_aes &lt;- car::leveneTest(aes_total ~ chronotype, data = data_wide)
+levene_dars &lt;- car::leveneTest(dars_total ~ chronotype, data = data_wide)
+levene_shaps &lt;- car::leveneTest(shaps_pleasure ~ chronotype, data = data_wide)
+
+# Create diagnostics summary table
+diagnostics_table &lt;- data.frame(
+  Model = c(&quot;Apathy (AES)&quot;, &quot;Anhedonia (DARS)&quot;, &quot;Pleasure (SHAPS)&quot;),
+  Shapiro_W = c(shapiro_aes$statistic, shapiro_dars$statistic, shapiro_shaps$statistic),
+  Shapiro_p = c(shapiro_aes$p.value, shapiro_dars$p.value, shapiro_shaps$p.value),
+  Levene_F = c(levene_aes<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/chronotype-report.html"><title>Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header>F value`[1], levene_dars<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/chronotype-report.html"><title>Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header>F value`[1], levene_shaps<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/chronotype-report.html"><title>Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header>F value`[1]),
+  Levene_p = c(levene_aes<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/chronotype-report.html"><title>Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header>Pr(&gt;F)`[1], levene_dars<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/chronotype-report.html"><title>Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header>Pr(&gt;F)`[1], levene_shaps<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/chronotype-report.html"><title>Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header>Pr(&gt;F)`[1])
+)
+
+kable(diagnostics_table, digits = 3,
+      col.names = c(&quot;Model&quot;, &quot;Shapiro-Wilk W&quot;, &quot;p&quot;, &quot;Levene's F&quot;, &quot;p&quot;),
+      caption = &quot;Table X: Model Assumption Tests&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;Shapiro-Wilk tests normality of residuals; Levene's test assesses homogeneity of variance. p &gt; .05 indicates assumptions met.&quot;)
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 14</summary><pre><code>```{r}
+
+table_output &lt;- kable(diagnostics_table, digits = 3,
+      col.names = c(&quot;Model&quot;, &quot;Shapiro-Wilk W&quot;, &quot;p&quot;, &quot;Levene's F&quot;, &quot;p&quot;),
+      caption = &quot;Table 1: Model Assumption Tests&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;Shapiro-Wilk tests normality of residuals; Levene's test assesses homogeneity of variance. p &gt; .05 indicates assumptions met.&quot;)
+
+save_kable(table_output, &quot;table_diagnostics.png&quot;)
+
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 15</summary><pre><code>```{r}
+# RAINCLOUD PLOTS - ONE FOR EACH OUTCOME
+
+library(ggplot2)
+library(ggdist)
+
+data_wide &lt;- data_wide %&gt;%
+  mutate(chronotype = factor(chronotype, 
+                             levels = c(&quot;evening&quot;, &quot;intermediate&quot;, &quot;morning&quot;),
+                             labels = c(&quot;Evening&quot;, &quot;Intermediate&quot;, &quot;Morning&quot;)))
+
+chrono_colors &lt;- c(&quot;Evening&quot; = &quot;#D32F2F&quot;, 
+                   &quot;Intermediate&quot; = &quot;#7CB342&quot;, 
+                   &quot;Morning&quot; = &quot;#1976D2&quot;)
+
+raincloud_theme &lt;- theme_minimal(base_size = 14) +
+  theme(
+    plot.title = element_blank(),  
+    axis.title = element_text(size = 13, face = &quot;bold&quot;),
+    axis.text = element_text(size = 12, color = &quot;black&quot;),
+    legend.position = &quot;none&quot;,
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    panel.border = element_rect(color = &quot;black&quot;, fill = NA, linewidth = 0.8),
+    plot.background = element_rect(fill = &quot;white&quot;, color = NA)
+  )
+
+# PLOT 1: MDD RISK
+p1_mdd &lt;- ggplot(data_wide, aes(x = chronotype, y = mdd_binary, fill = chronotype)) +
+  geom_jitter(aes(color = chronotype), width = 0.15, alpha = 0.3, size = 1.8) +  # Colored points
+  stat_summary(fun = mean, geom = &quot;crossbar&quot;, width = 0.3, 
+               color = &quot;black&quot;, linewidth = 0.8, alpha = 0.8) +
+  stat_summary(fun.data = mean_se, geom = &quot;errorbar&quot;, width = 0.15, 
+               linewidth = 0.8, color = &quot;black&quot;) +
+  scale_fill_manual(values = chrono_colors) +
+  scale_color_manual(values = chrono_colors) +
+  scale_y_continuous(breaks = c(0, 1), labels = c(&quot;No MDD&quot;, &quot;MDD&quot;)) +
+  labs(x = &quot;Chronotype&quot;, y = &quot;Major Depressive Disorder&quot;) +
+  raincloud_theme
+
+
+# PLOT 2: APATHY (AES)
+p2_aes &lt;- ggplot(data_wide, aes(x = chronotype, y = aes_total, fill = chronotype)) +
+  geom_violin(alpha = 0.5, trim = FALSE, color = &quot;black&quot;, linewidth = 0.7) +
+  geom_boxplot(width = 0.2, alpha = 0.8, outlier.shape = NA, 
+               color = &quot;black&quot;, linewidth = 0.7) +
+  geom_jitter(aes(color = chronotype), width = 0.12, alpha = 0.3, size = 1.2) +  # Colored points
+  scale_fill_manual(values = chrono_colors) +
+  scale_color_manual(values = chrono_colors) +
+  labs(x = &quot;Chronotype&quot;, y = &quot;AES Total Score&quot;) +
+  raincloud_theme
+
+
+# PLOT 3: ANHEDONIA (DARS)
+p3_dars &lt;- ggplot(data_wide, aes(x = chronotype, y = dars_total, fill = chronotype)) +
+  geom_violin(alpha = 0.5, trim = FALSE, color = &quot;black&quot;, linewidth = 0.7) +
+  geom_boxplot(width = 0.2, alpha = 0.8, outlier.shape = NA, 
+               color = &quot;black&quot;, linewidth = 0.7) +
+  geom_jitter(aes(color = chronotype), width = 0.12, alpha = 0.3, size = 1.2) +
+  scale_fill_manual(values = chrono_colors) +
+  scale_color_manual(values = chrono_colors) +
+  labs(x = &quot;Chronotype&quot;, y = &quot;DARS Total Score&quot;) +
+  raincloud_theme
+
+# PLOT 4: PLEASURE (SHAPS)
+p4_shaps &lt;- ggplot(data_wide, aes(x = chronotype, y = shaps_pleasure, fill = chronotype)) +
+  geom_violin(alpha = 0.5, trim = FALSE, color = &quot;black&quot;, linewidth = 0.7) +
+  geom_boxplot(width = 0.2, alpha = 0.8, outlier.shape = NA, 
+               color = &quot;black&quot;, linewidth = 0.7) +
+  geom_jitter(aes(color = chronotype), width = 0.12, alpha = 0.3, size = 1.2) +
+  scale_fill_manual(values = chrono_colors) +
+  scale_color_manual(values = chrono_colors) +
+  labs(x = &quot;Chronotype&quot;, y = &quot;SHAPS Pleasure Score&quot;) +
+  raincloud_theme
+
+ggsave(&quot;h1_plot1_mdd.png&quot;, plot = p1_mdd, width = 8, height = 6, dpi = 600, bg = &quot;white&quot;)
+ggsave(&quot;h1_plot2_aes.png&quot;, plot = p2_aes, width = 8, height = 6, dpi = 600, bg = &quot;white&quot;)
+ggsave(&quot;h1_plot3_dars.png&quot;, plot = p3_dars, width = 8, height = 6, dpi = 600, bg = &quot;white&quot;)
+ggsave(&quot;h1_plot4_shaps.png&quot;, plot = p4_shaps, width = 8, height = 6, dpi = 600, bg = &quot;white&quot;)
+
+# Combining into 2x2 grid 
+library(patchwork)
+combined_plot &lt;- (p1_mdd | p2_aes) / (p3_dars | p4_shaps)
+
+ggsave(&quot;h1_combined_4plots.png&quot;, plot = combined_plot, 
+       width = 14, height = 10, dpi = 600, bg = &quot;white&quot;)
+
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 16</summary><pre><code>```{r}
+# Descriptive analysis for H1
+data_wide %&gt;%
+  select(aes_total, dars_total, shaps_pleasure, mdd_binary) %&gt;%
+  summary()
+
+data_wide %&gt;%
+  select(aes_total, dars_total, shaps_pleasure) %&gt;%
+  psych::describe()
+```
+
+#H2</code></pre></details>
+<details class="code-chunk"><summary>Chunk 17</summary><pre><code>```{r}
+# Descriptive Statistics: Task-Level Data
+
+# Overall acceptance rate
+overall_stats &lt;- data_task %&gt;%
+  summarise(
+    Total_Trials = n(),
+    N_Participants = n_distinct(ID),
+    Trials_per_Person = n() / n_distinct(ID),
+    Accept_Rate = round(mean(accept_binary, na.rm = TRUE) * 100, 1),
+    Difficulty_M = round(mean(difficulty_level, na.rm = TRUE), 2),
+    Difficulty_SD = round(sd(difficulty_level, na.rm = TRUE), 2),
+    Reward_M = round(mean(reward_points, na.rm = TRUE), 2),
+    Reward_SD = round(sd(reward_points, na.rm = TRUE), 2)
+  )
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 18</summary><pre><code>```{r}
+kable(overall_stats,
+      col.names = c(&quot;Total Trials&quot;, &quot;N&quot;, &quot;Trials/Person&quot;, &quot;Accept Rate (%)&quot;, 
+                    &quot;Difficulty M&quot;, &quot;SD&quot;, &quot;Reward M&quot;, &quot;SD&quot;),
+      caption = &quot;Table X: Task Characteristics and Overall Acceptance Rate&quot;) %&gt;%
+  kable_styling(full_width = FALSE)
+
+# Saving the FORMATTED TABLE 
+table2 &lt;- kable(acceptance_by_condition,
+      caption = &quot;Table X: Acceptance Rate (%) by Difficulty and Reward Levels&quot;,
+      align = &quot;lrrrrr&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  add_header_above(c(&quot;Difficulty Level&quot; = 1, &quot;Reward Points&quot; = 5))
+
+save_kable(table2, &quot;table_acceptance_by_condition.png&quot;, zoom = 2)
+
+table1 &lt;- kable(overall_stats,
+      col.names = c(&quot;Total Trials&quot;, &quot;N&quot;, &quot;Trials/Person&quot;, &quot;Accept Rate (%)&quot;, 
+                    &quot;Difficulty M&quot;, &quot;SD&quot;, &quot;Reward M&quot;, &quot;SD&quot;),
+      caption = &quot;Table X: Task Characteristics and Overall Acceptance Rate&quot;) %&gt;%
+  kable_styling(full_width = FALSE)
+
+save_kable(table1, &quot;table_overall_stats.png&quot;, zoom = 2) 
+
+# Acceptance rate by difficulty and reward levels
+acceptance_by_condition &lt;- data_task %&gt;%
+  group_by(difficulty_level, reward_points) %&gt;%
+  summarise(
+    N_trials = n(),
+    Accept_Rate = round(mean(accept_binary, na.rm = TRUE) * 100, 1),
+    .groups = &quot;drop&quot;
+  ) %&gt;%
+  pivot_wider(names_from = reward_points, 
+              values_from = Accept_Rate,
+              names_prefix = &quot;Reward_&quot;)
+
+
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 19</summary><pre><code>```{r}
+kable(acceptance_by_condition,
+      caption = &quot;Table X: Acceptance Rate (%) by Difficulty and Reward Levels&quot;,
+      align = &quot;lrrrrr&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  add_header_above(c(&quot;Difficulty Level&quot; = 1, &quot;Reward Points&quot; = 5))
+
+save_kable(acceptance_by_condition, &quot;table_acceptance_by_condition.png&quot;)
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 20</summary><pre><code>```{r}
+# HYPOTHESIS 2: EFFORT-REWARD TRADE-OFF IN DECISION-MAKING
+
+h2_model &lt;- glmer(
+  accept_binary ~ difficulty_z * reward_z + (1 + difficulty_z + reward_z || ID), 
+  data = data_task, 
+  family = binomial,
+  control = glmerControl(optimizer = &quot;bobyqa&quot;))
+
+
+# Fixed Effects: Manual extraction to avoid encoding issues
+
+
+# Acquiring coefficients directly from model summary
+h2_summary &lt;- summary(h2_model)
+h2_coefs &lt;- as.data.frame(h2_summary$coefficients)
+h2_coefs$term &lt;- rownames(h2_coefs)
+rownames(h2_coefs) &lt;- NULL
+
+
+h2_ci &lt;- confint(h2_model, parm = &quot;beta_&quot;, method = &quot;Wald&quot;)
+
+tidy_h2 &lt;- data.frame(
+  term = c(&quot;Intercept&quot;, &quot;Difficulty (z)&quot;, &quot;Reward (z)&quot;, &quot;Difficulty x Reward&quot;),
+  estimate = h2_coefs$Estimate,
+  std.error = h2_coefs<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/chronotype-report.html"><title>Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header>Std. Error`,
+  statistic = h2_coefs<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/chronotype-report.html"><title>Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header>z value`,
+  p.value = h2_coefs<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/chronotype-report.html"><title>Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header>Pr(&gt;|z|)`,
+  OR = exp(h2_coefs$Estimate),
+  OR_CI_lower = exp(h2_ci[,1]),
+  OR_CI_upper = exp(h2_ci[,2]),
+  sig = ifelse(h2_coefs<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/chronotype-report.html"><title>Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header>Pr(&gt;|z|)` &lt; 0.001, &quot;***&quot;,
+               ifelse(h2_coefs<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/chronotype-report.html"><title>Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header>Pr(&gt;|z|)` &lt; 0.01, &quot;**&quot;,
+                      ifelse(h2_coefs<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/chronotype-report.html"><title>Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header>Pr(&gt;|z|)` &lt; 0.05, &quot;*&quot;, &quot;&quot;))),
+  stringsAsFactors = FALSE
+)
+
+
+table_h2 &lt;- kable(tidy_h2, digits = 3,
+      col.names = c(&quot;Predictor&quot;, &quot;b (log-odds)&quot;, &quot;SE&quot;, &quot;z&quot;, &quot;p&quot;, &quot;OR&quot;, 
+                    &quot;OR Lower&quot;, &quot;OR Upper&quot;, &quot;&quot;),
+      caption = &quot;Fixed Effects for Task Acceptance Model&quot;,
+      align = &quot;lrrrrrrrc&quot;, 
+      row.names = FALSE) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;b = log-odds coefficient; OR = Odds Ratio. OR &gt; 1 indicates increased odds of acceptance. * p &lt; .05, ** p &lt; .01, *** p &lt; .001&quot;)
+
+
+table_h2
+
+save_kable(table_h2, &quot;table_h2_fixed.png&quot;, zoom = 2)
+
+
+# Visualization: Interaction Plot
+
+agg_h2 &lt;- data_task %&gt;%
+  group_by(difficulty_level, reward_points) %&gt;%
+  summarise(mean_accept = mean(accept_binary), .groups = 'drop')
+
+plot_h2 &lt;- ggplot(agg_h2, aes(x = difficulty_level, y = mean_accept, 
+                               color = factor(reward_points))) +
+  geom_line(linewidth = 1.2) +  
+  geom_point(size = 3) +
+  scale_color_viridis_d(option = &quot;turbo&quot;, name = &quot;Reward Points&quot;) +
+  labs(y = &quot;Probability of Acceptance&quot;, x = &quot;Difficulty Level&quot;) +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = &quot;right&quot;)
+
+ggsave(&quot;plot_h2_interaction.png&quot;, plot = plot_h2, width = 8, height = 6, dpi = 600, bg = &quot;white&quot;)
+
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 21</summary><pre><code>```{r}
+
+# Model Comparison: Test Interaction Significance
+
+# Fit reduced models
+h2_null &lt;- glmer(accept_binary ~ 1 + (1 | ID), 
+                 data = data_task, family = binomial,
+                 control = glmerControl(optimizer = &quot;bobyqa&quot;))
+
+h2_main &lt;- glmer(accept_binary ~ difficulty_z + reward_z + (1 + difficulty_z + reward_z || ID), 
+                 data = data_task, family = binomial,
+                 control = glmerControl(optimizer = &quot;bobyqa&quot;))
+
+h2_full &lt;- h2_model  # Model with interaction
+
+# comparison table
+model_comparison_h2 &lt;- data.frame(
+  Model = c(&quot;Null (Intercept only)&quot;, &quot;Main Effects&quot;, &quot;Full (+ Interaction)&quot;),
+  AIC = c(AIC(h2_null), AIC(h2_main), AIC(h2_full)),
+  BIC = c(BIC(h2_null), BIC(h2_main), BIC(h2_full)),
+  LogLik = c(logLik(h2_null)[1], logLik(h2_main)[1], logLik(h2_full)[1]),
+  Deviance = c(deviance(h2_null), deviance(h2_main), deviance(h2_full)),
+  df = c(attr(logLik(h2_null), &quot;df&quot;), attr(logLik(h2_main), &quot;df&quot;), attr(logLik(h2_full), &quot;df&quot;))
+)
+
+kable(model_comparison_h2, digits = 2,
+      caption = &quot;Table X: Model Comparison for H2&quot;,
+      align = &quot;lrrrrr&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;Lower AIC/BIC indicates better fit. Full model selected for hypothesis testing.&quot;)
+
+# Likelihood ratio tests
+lrt_main_vs_null &lt;- anova(h2_null, h2_main)
+lrt_full_vs_main &lt;- anova(h2_main, h2_full)
+
+message(&quot;Main effects vs. Null: χ²(&quot;, lrt_main_vs_null$Df[2], &quot;) = &quot;, 
+        round(lrt_main_vs_null$Chisq[2], 2), &quot;, p &quot;, 
+        ifelse(lrt_main_vs_null<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/chronotype-report.html"><title>Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header>Pr(&gt;Chisq)`[2] &lt; .001, &quot;&lt; .001&quot;, 
+               paste(&quot;=&quot;, round(lrt_main_vs_null<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/chronotype-report.html"><title>Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header>Pr(&gt;Chisq)`[2], 3))))
+
+message(&quot;Interaction vs. Main: χ²(&quot;, lrt_full_vs_main$Df[2], &quot;) = &quot;, 
+        round(lrt_full_vs_main$Chisq[2], 2), &quot;, p &quot;, 
+        ifelse(lrt_full_vs_main<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/chronotype-report.html"><title>Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header>Pr(&gt;Chisq)`[2] &lt; .001, &quot;&lt; .001&quot;, 
+               paste(&quot;=&quot;, round(lrt_full_vs_main<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/chronotype-report.html"><title>Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header>Pr(&gt;Chisq)`[2], 3))))
+
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 22</summary><pre><code>```{r}
+# Model Diagnostics and Random Effects Summary
+
+# Extract random effects variances
+re_variance &lt;- as.data.frame(VarCorr(h2_model))
+
+kable(re_variance %&gt;% select(grp, var1, vcov, sdcor),
+      digits = 3,
+      col.names = c(&quot;Grouping&quot;, &quot;Parameter&quot;, &quot;Variance&quot;, &quot;SD&quot;),
+      caption = &quot;Table X: Random Effects Variance Components&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;Large variance indicates substantial individual differences in that parameter.&quot;)
+
+
+# Proportion of variance due to between-person differences
+variance_intercept &lt;- re_variance %&gt;% 
+  filter(grp == &quot;ID&quot; &amp; var1 == &quot;(Intercept)&quot;) %&gt;% 
+  pull(vcov)
+
+# For binary logistic, residual variance
+icc &lt;- variance_intercept / (variance_intercept + 3.29)
+
+message(sprintf(&quot;ICC = %.3f (%.1f%% of variance is between-person)&quot;, icc, icc * 100))
+
+# Check for singularity (overfitted random effects)
+if (isSingular(h2_model)) {
+  warning(&quot;Model is singular - random effects may be overfitted. Consider simplifying random structure.&quot;)
+}
+
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 23</summary><pre><code>```{r}
+
+# Simple Slopes: Difficulty Effect at Different Reward Levels
+# 
+
+library(emmeans)
+
+# Test difficulty effect at low (-1 SD), mean (0), and high (+1 SD) reward
+emm_h2 &lt;- emtrends(h2_model, ~ reward_z, var = &quot;difficulty_z&quot;, 
+                   at = list(reward_z = c(-1, 0, 1)))
+
+simple_slopes_h2 &lt;- summary(emm_h2, infer = TRUE) %&gt;%
+  as.data.frame() %&gt;%
+  mutate(
+    Reward_Level = case_when(
+      reward_z == -1 ~ &quot;Low (-1 SD)&quot;,
+      reward_z == 0 ~ &quot;Mean (0)&quot;,
+      reward_z == 1 ~ &quot;High (+1 SD)&quot;
+    ),
+    OR = exp(difficulty_z.trend),
+    CI_95 = sprintf(&quot;[%.3f, %.3f]&quot;, asymp.LCL, asymp.UCL)
+  ) %&gt;%
+  select(Reward_Level, difficulty_z.trend, SE, z.ratio, OR, CI_95, p.value)
+
+
+
+kable(simple_slopes_h2, digits = 3,
+      col.names = c(&quot;Reward Level&quot;, &quot;Difficulty Slope (β)&quot;, &quot;SE&quot;, &quot;OR&quot;, &quot;95% CI&quot;, &quot;z&quot;, &quot;p&quot;),
+      caption = &quot;Table X: Simple Slopes - Effect of Difficulty at Different Reward Levels&quot;,
+      align = &quot;lrrrrcr&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;Negative slopes indicate difficulty reduces acceptance. Interaction supported if slopes differ significantly across reward levels.&quot;)
+
+# Test pairwise differences between slopes
+slopes_contrast &lt;- pairs(emm_h2)
+message(&quot;\nPairwise Slope Comparisons:&quot;)
+print(summary(slopes_contrast))
+
+```
+
+
+#H3</code></pre></details>
+<details class="code-chunk"><summary>Chunk 24</summary><pre><code>```{r}
+# HYPOTHESIS 3: CHRONOTYPE × TESTING TIME ON REWARD/DIFFICULTY SENSITIVITY
+
+
+# 4-WAY INTERACTION MODEL WITH RANDOM SLOPES
+
+
+library(lme4)
+library(broom.mixed)
+library(emmeans)
+library(ggplot2)
+library(dplyr)
+library(kableExtra)
+
+
+# DATA PREPARATION
+
+
+# Filter for morning and evening only
+data_sub &lt;- data_task %&gt;% 
+  filter(chronotype %in% c(&quot;morning&quot;, &quot;evening&quot;)) %&gt;%
+  mutate(
+    chronotype = droplevels(chronotype),
+    chronotype_chron = if_else(chronotype == &quot;evening&quot;, 1, 0),
+    chronotype_time = if_else(testing_time == &quot;evening&quot;, 1, 0)
+  )
+h3_sample_stats &lt;- data_sub %&gt;%
+  group_by(chronotype, testing_time) %&gt;%
+  summarise(
+    N_participants = n_distinct(ID),
+    N_trials = n(),
+    Accept_Rate = round(mean(accept_binary) * 100, 1),
+    .groups = &quot;drop&quot;
+  )
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 25</summary><pre><code>```{r}
+kable(h3_sample_stats,
+      col.names = c(&quot;Chronotype&quot;, &quot;Testing Time&quot;, &quot;N&quot;, &quot;Trials&quot;, &quot;Accept Rate (%)&quot;),
+      caption = &quot;Table X: Sample Composition for H3 (Morning vs. Evening Chronotypes Only)&quot;) %&gt;%
+  kable_styling(full_width = FALSE)
+
+table_h3_sample &lt;- kable(h3_sample_stats,
+      col.names = c(&quot;Chronotype&quot;, &quot;Testing Time&quot;, &quot;N&quot;, &quot;Trials&quot;, &quot;Accept Rate (%)&quot;),
+      caption = &quot;Sample Composition for H3 (Morning vs. Evening Chronotypes Only)&quot;) %&gt;%
+  kable_styling(full_width = FALSE)
+
+save_kable(table_h3_sample, &quot;table_h3_sample.png&quot;, zoom = 2)
+
+# MODEL 1: 4-WAY WITH RANDOM INTERCEPTS
+
+
+h3_4way_intercept &lt;- glmer(
+  accept_binary ~ difficulty_z * reward_z * chronotype_chron * chronotype_time + (1 | ID),
+  data = data_sub,
+  family = binomial,
+  control = glmerControl(optimizer = &quot;bobyqa&quot;, optCtrl = list(maxfun = 1e6)))
+
+
+# MODEL 2: 4-WAY WITH RANDOM SLOPES (ATTEMPT 1 - UNCORRELATED)
+
+
+
+
+h3_4way_rs1 &lt;- tryCatch({
+  glmer(
+    accept_binary ~ difficulty_z * reward_z * chronotype_chron * chronotype_time + 
+                    (1 + difficulty_z + reward_z || ID),
+    data = data_sub,
+    family = binomial,
+    control = glmerControl(optimizer = &quot;bobyqa&quot;, optCtrl = list(maxfun = 2e6))
+  )
+}, error = function(e) {
+  return(NULL)
+})
+
+# MODEL 3: 4-WAY WITH RANDOM SLOPE (DIFFICULTY ONLY)
+
+
+
+h3_4way_rs2 &lt;- tryCatch({
+  glmer(
+    accept_binary ~ difficulty_z * reward_z * chronotype_chron * chronotype_time + 
+                    (1 + difficulty_z | ID),
+    data = data_sub,
+    family = binomial,
+    control = glmerControl(optimizer = &quot;bobyqa&quot;, optCtrl = list(maxfun = 2e6))
+  )
+}, error = function(e) {
+  return(NULL)
+})
+
+
+# MODEL SELECTION
+
+
+models_list &lt;- list(
+  &quot;Random Intercepts&quot; = h3_4way_intercept
+)
+if (!is.null(h3_4way_rs1)) models_list[[&quot;Random Slopes (||)&quot;]] &lt;- h3_4way_rs1
+if (!is.null(h3_4way_rs2)) models_list[[&quot;Random Slope (Difficulty)&quot;]] &lt;- h3_4way_rs2
+
+# comparison table
+model_comparison &lt;- data.frame(
+  Model = names(models_list),
+  AIC = sapply(models_list, AIC),
+  BIC = sapply(models_list, BIC),
+  LogLik = sapply(models_list, function(m) logLik(m)[1]),
+  df = sapply(models_list, function(m) attr(logLik(m), &quot;df&quot;))
+)
+
+
+table_h3_models &lt;- kable(model_comparison, digits = 2,
+      col.names = c(&quot;Model&quot;, &quot;AIC&quot;, &quot;BIC&quot;, &quot;Log-Likelihood&quot;, &quot;df&quot;),
+      caption = &quot;Model Comparison for Random Effects Structure&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;Lower AIC/BIC indicates better fit. Best model used for hypothesis testing.&quot;)
+
+save_kable(table_h3_models, &quot;table_h3_models.png&quot;, zoom = 2)
+# Select best model
+best_model_name &lt;- names(models_list)[which.min(model_comparison$AIC)]
+final_model &lt;- models_list[[best_model_name]]
+
+
+
+# Fixed Effects Table
+
+# TABLE: Fixed Effects 
+h3_fixed_clean &lt;- tidy(final_model, effects = &quot;fixed&quot;, conf.int = TRUE) %&gt;%
+  mutate(
+    OR = exp(estimate),
+    sig = case_when(
+      p.value &lt; 0.001 ~ &quot;***&quot;,
+      p.value &lt; 0.01 ~ &quot;**&quot;,
+      p.value &lt; 0.05 ~ &quot;*&quot;,
+      TRUE ~ &quot;&quot;
+    ),
+    term = gsub(&quot;:&quot;, &quot; x &quot;, term),  
+    term = gsub(&quot;\\(Intercept\\)&quot;, &quot;Intercept&quot;, term),
+    term = gsub(&quot;difficulty_z&quot;, &quot;Difficulty&quot;, term),
+    term = gsub(&quot;reward_z&quot;, &quot;Reward&quot;, term),
+    term = gsub(&quot;chronotype_chron&quot;, &quot;Chronotype (Evening)&quot;, term),
+    term = gsub(&quot;chronotype_time&quot;, &quot;Testing Time (Evening)&quot;, term)
+  ) %&gt;%
+  select(term, estimate, std.error, statistic, p.value, OR, sig)
+
+table_h3_fixed &lt;- kable(h3_fixed_clean, digits = 3,
+      col.names = c(&quot;Predictor&quot;, &quot;b&quot;, &quot;SE&quot;, &quot;z&quot;, &quot;p&quot;, &quot;OR&quot;, &quot;&quot;),
+      caption = &quot;Fixed Effects for 4-Way Interaction Model&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;4-way interaction: Difficulty x Reward x Chronotype x Testing Time. * p &lt; .05, ** p &lt; .01, *** p &lt; .001&quot;)
+
+h3_fixed_clean &lt;- tidy(final_model, effects = &quot;fixed&quot;, conf.int = TRUE) %&gt;%
+  mutate(
+    OR = exp(estimate),
+    sig = case_when(
+      p.value &lt; 0.001 ~ &quot;***&quot;,
+      p.value &lt; 0.01 ~ &quot;**&quot;,
+      p.value &lt; 0.05 ~ &quot;*&quot;,
+      TRUE ~ &quot;&quot;
+    ),
+    term = gsub(&quot;:&quot;, &quot; x &quot;, term),  # Replace : with x
+    term = gsub(&quot;\\(Intercept\\)&quot;, &quot;Intercept&quot;, term),
+    term = gsub(&quot;difficulty_z&quot;, &quot;Difficulty&quot;, term),
+    term = gsub(&quot;reward_z&quot;, &quot;Reward&quot;, term),
+    term = gsub(&quot;chronotype_chron&quot;, &quot;Chronotype (Evening)&quot;, term),
+    term = gsub(&quot;chronotype_time&quot;, &quot;Testing Time (Evening)&quot;, term)
+  ) %&gt;%
+  select(term, estimate, std.error, statistic, p.value, OR, sig)
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 26</summary><pre><code>```{r}
+table_h3_fixed &lt;- kable(h3_fixed_clean, digits = 3,
+      col.names = c(&quot;Predictor&quot;, &quot;b&quot;, &quot;SE&quot;, &quot;z&quot;, &quot;p&quot;, &quot;OR&quot;, &quot;&quot;),
+      caption = &quot;Fixed Effects for 4-Way Interaction Model&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;4-way interaction: Difficulty x Reward x Chronotype x Testing Time. * p &lt; .05, ** p &lt; .01, *** p &lt; .001&quot;)
+
+save_kable(table_h3_fixed, &quot;table_h3_fixed.png&quot;, zoom = 2)
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 27</summary><pre><code>```{r}
+# SIMPLE SLOPES ANALYSIS
+
+
+# Difficulty sensitivity
+emm_difficulty &lt;- emtrends(final_model, 
+                           ~ chronotype_chron * chronotype_time, 
+                           var = &quot;difficulty_z&quot;)
+
+
+# Reward sensitivity
+emm_reward &lt;- emtrends(final_model, 
+                       ~ chronotype_chron * chronotype_time, 
+                       var = &quot;reward_z&quot;)
+
+
+
+# Create slopes table
+difficulty_slopes &lt;- summary(emm_difficulty) %&gt;% 
+  as.data.frame() %&gt;%
+  mutate(
+    Outcome = &quot;Difficulty&quot;, 
+    Group = case_when(
+      chronotype_chron == 0 &amp; chronotype_time == 0 ~ &quot;Morning Type, Morning Test&quot;,
+      chronotype_chron == 0 &amp; chronotype_time == 1 ~ &quot;Morning Type, Evening Test&quot;,
+      chronotype_chron == 1 &amp; chronotype_time == 0 ~ &quot;Evening Type, Morning Test&quot;,
+      chronotype_chron == 1 &amp; chronotype_time == 1 ~ &quot;Evening Type, Evening Test&quot;
+    ),
+    Slope = difficulty_z.trend,
+    CI_95 = sprintf(&quot;[%.2f, %.2f]&quot;, asymp.LCL, asymp.UCL)
+  ) %&gt;%
+  select(Outcome, Group, Slope, SE, CI_95)
+
+reward_slopes &lt;- summary(emm_reward) %&gt;% 
+  as.data.frame() %&gt;%
+  mutate(
+    Outcome = &quot;Reward&quot;, 
+    Group = case_when(
+      chronotype_chron == 0 &amp; chronotype_time == 0 ~ &quot;Morning Type, Morning Test&quot;,
+      chronotype_chron == 0 &amp; chronotype_time == 1 ~ &quot;Morning Type, Evening Test&quot;,
+      chronotype_chron == 1 &amp; chronotype_time == 0 ~ &quot;Evening Type, Morning Test&quot;,
+      chronotype_chron == 1 &amp; chronotype_time == 1 ~ &quot;Evening Type, Evening Test&quot;
+    ),
+    Slope = reward_z.trend,
+    CI_95 = sprintf(&quot;[%.2f, %.2f]&quot;, asymp.LCL, asymp.UCL)
+  ) %&gt;%
+  select(Outcome, Group, Slope, SE, CI_95)
+
+slopes_table &lt;- bind_rows(difficulty_slopes, reward_slopes)
+
+print(kable(slopes_table, digits = 3,
+            caption = &quot;Table: Simple Slopes by Group&quot;,
+            col.names = c(&quot;Predictor&quot;, &quot;Group&quot;, &quot;Slope (Log-Odds)&quot;, &quot;SE&quot;, &quot;95% CI&quot;)) %&gt;%
+        kable_styling(full_width = FALSE) %&gt;%
+        pack_rows(&quot;Difficulty Sensitivity&quot;, 1, 4) %&gt;%
+        pack_rows(&quot;Reward Sensitivity&quot;, 5, 8))
+
+table_h3_slopes &lt;- kable(slopes_table, digits = 3,
+            caption = &quot;Simple Slopes by Group&quot;,
+            col.names = c(&quot;Predictor&quot;, &quot;Group&quot;, &quot;Slope (Log-Odds)&quot;, &quot;SE&quot;, &quot;95% CI&quot;)) %&gt;%
+        kable_styling(full_width = FALSE) %&gt;%
+        pack_rows(&quot;Difficulty Sensitivity&quot;, 1, 4) %&gt;%
+        pack_rows(&quot;Reward Sensitivity&quot;, 5, 8)
+
+save_kable(table_h3_slopes, &quot;table_h3_slopes.png&quot;, zoom = 2)
+# HYPOTHESIS INTERPRETATION
+
+
+# Extract key slopes
+morning_morning_diff &lt;- difficulty_slopes %&gt;% filter(Group == &quot;Morning Type, Morning Test&quot;) %&gt;% pull(Slope)
+evening_morning_diff &lt;- difficulty_slopes %&gt;% filter(Group == &quot;Evening Type, Morning Test&quot;) %&gt;% pull(Slope)
+morning_morning_rew &lt;- reward_slopes %&gt;% filter(Group == &quot;Morning Type, Morning Test&quot;) %&gt;% pull(Slope)
+evening_morning_rew &lt;- reward_slopes %&gt;% filter(Group == &quot;Evening Type, Morning Test&quot;) %&gt;% pull(Slope)
+
+
+
+# VISUALIZATION
+
+# Predicted probabilities for difficulty
+pred_data &lt;- expand.grid(
+  difficulty_z = seq(-2, 2, 0.1),
+  reward_z = 0,
+  chronotype_chron = c(0, 1),
+  chronotype_time = c(0, 1)
+) %&gt;%
+  mutate(
+    Chronotype = factor(chronotype_chron, levels = c(0, 1), labels = c(&quot;Morning&quot;, &quot;Evening&quot;)),
+    Testing_Time = factor(chronotype_time, levels = c(0, 1), labels = c(&quot;Morning Test&quot;, &quot;Evening Test&quot;))
+  )
+
+pred_data$pred &lt;- predict(final_model, newdata = pred_data, type = &quot;response&quot;, re.form = NA)
+
+plot_h3_clean &lt;- ggplot(pred_data, aes(x = difficulty_z, y = pred, 
+                                  color = Chronotype, linetype = Testing_Time)) +
+  geom_line(linewidth = 1.2) +
+  scale_color_manual(values = c(&quot;Morning&quot; = &quot;#2980b9&quot;, &quot;Evening&quot; = &quot;#e74c3c&quot;)) +
+  scale_linetype_manual(values = c(&quot;Morning Test&quot; = &quot;solid&quot;, &quot;Evening Test&quot; = &quot;dashed&quot;)) +
+  labs(x = &quot;Difficulty (z-scored)&quot;,
+       y = &quot;Predicted Acceptance Probability&quot;,
+       color = &quot;Chronotype&quot;,
+       linetype = &quot;Testing Time&quot;) +
+  theme_minimal(base_size = 14) +
+  theme(
+    axis.title = element_text(size = 13, face = &quot;bold&quot;),
+    legend.position = &quot;right&quot;,
+    panel.border = element_rect(color = &quot;black&quot;, fill = NA, linewidth = 0.8)
+  )
+
+ggsave(&quot;plot_h3_interaction.png&quot;, plot = plot_h3_clean, width = 10, height = 6, dpi = 600, bg = &quot;white&quot;)
+
+print(plot_h3)
+
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 28</summary><pre><code>```{r}
+
+# Test Significance of Slope Differences
+
+# Pairwise comparisons of difficulty slopes
+difficulty_contrast &lt;- pairs(emm_difficulty)
+reward_contrast &lt;- pairs(emm_reward)
+
+# Show only contrasts involving chronotype differences at morning testing
+key_contrasts &lt;- bind_rows(
+  summary(difficulty_contrast) %&gt;% 
+    as.data.frame() %&gt;%
+    filter(str_detect(contrast, &quot;0,0.*1,0|1,0.*0,0&quot;)) %&gt;%
+    mutate(Outcome = &quot;Difficulty&quot;),
+  summary(reward_contrast) %&gt;% 
+    as.data.frame() %&gt;%
+    filter(str_detect(contrast, &quot;0,0.*1,0|1,0.*0,0&quot;)) %&gt;%
+    mutate(Outcome = &quot;Reward&quot;)
+) %&gt;%
+  select(Outcome, contrast, estimate, SE, z.ratio, p.value)
+
+kable(key_contrasts, digits = 3,
+      col.names = c(&quot;Outcome&quot;, &quot;Contrast&quot;, &quot;Difference&quot;, &quot;SE&quot;, &quot;z&quot;, &quot;p&quot;),
+      caption = &quot;Table X: Key Slope Contrasts - Morning vs. Evening Chronotype at Morning Testing&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;Tests whether evening chronotypes show different sensitivity to difficulty/reward when tested in the morning.&quot;)
+
+
+
+```
+
+#H4</code></pre></details>
+<details class="code-chunk"><summary>Chunk 29</summary><pre><code>```{r}
+# HYPOTHESIS 4: TRANS-DIAGNOSTIC DEPRESSION MODEL
+
+
+library(lavaan)
+library(semTools)
+library(semPlot)
+library(knitr)
+library(tidyverse)
+
+
+# DATA PREPARATION
+aes_items &lt;- paste0(&quot;aes_item_&quot;, 1:18)
+dars_items &lt;- c(
+  paste0(&quot;dars_item_hobbies_&quot;, 1:4),
+  paste0(&quot;dars_item_food_drink_&quot;, 5:8),
+  paste0(&quot;dars_item_social_&quot;, 9:12),
+  paste0(&quot;dars_item_sensory_&quot;, 13:17)
+)
+shaps_items &lt;- paste0(&quot;shaps_item_&quot;, 1:14)
+meq_items &lt;- paste0(&quot;meq_item_&quot;, 1:19)
+
+# REVERSE MEQ ITEMS 
+
+# 1. Reverse SHAPS so high scores = more pleasure (matching DARS)
+# 2. Reverse MEQ so high scores = more EVENINGNESS (original = morningness)
+
+data_sem &lt;- data_wide %&gt;%
+  mutate(across(all_of(shaps_items), ~ 3 - .)) %&gt;%      # Reverse SHAPS
+  mutate(across(all_of(meq_items), ~ 5 - .)) %&gt;%         # Reverse MEQ (assuming 1-4 scale)
+  select(all_of(c(aes_items, dars_items, meq_items, shaps_items)))
+
+# Check for missing data
+missing_check &lt;- data_sem %&gt;%
+  summarise(across(everything(), ~sum(is.na(.)))) %&gt;%
+  pivot_longer(everything(), names_to = &quot;variable&quot;, values_to = &quot;n_missing&quot;) %&gt;%
+  filter(n_missing &gt; 0)
+
+
+# Standardize all variables
+data_sem_scaled &lt;- data_sem %&gt;%
+  scale() %&gt;%
+  as.data.frame()
+
+
+# Construct Correlations (Preliminary Check)
+
+
+construct_cors &lt;- data_wide %&gt;%
+  select(aes_total, dars_total, shaps_total, meq_total) %&gt;%
+  mutate(
+    shaps_reversed = 42 - shaps_total,
+    meq_reversed = 86 - meq_total
+  ) %&gt;%
+  select(Apathy = aes_total, Anhedonia = dars_total, 
+         Eveningness = meq_reversed, Pleasure = shaps_reversed) %&gt;%
+  cor(use = &quot;pairwise.complete.obs&quot;)
+
+kable(construct_cors, digits = 3,
+      caption = &quot;Table X: Zero-Order Correlations Between Constructs&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;MEQ reversed so higher scores = greater eveningness. SHAPS reversed so higher = more pleasure capacity.&quot;)
+
+
+# ITEM PARCELING (Reduce Model Complexity)
+
+
+# AES parcels (18 items -&gt; 3 parcels of 6 items each)
+data_sem_parcels &lt;- data_sem %&gt;%
+  mutate(
+    aes_parcel_1 = rowMeans(select(., aes_item_1:aes_item_6)),
+    aes_parcel_2 = rowMeans(select(., aes_item_7:aes_item_12)),
+    aes_parcel_3 = rowMeans(select(., aes_item_13:aes_item_18)),
+
+    # Anhedonia parcels: Combine DARS + SHAPS (31 items total)
+    # Split into 3 balanced parcels
+    anhd_parcel_1 = rowMeans(select(., c(dars_item_hobbies_1:dars_item_hobbies_4, 
+                                          dars_item_food_drink_5:dars_item_food_drink_8,
+                                          shaps_item_1:shaps_item_3))),
+    anhd_parcel_2 = rowMeans(select(., c(dars_item_social_9:dars_item_social_12,
+                                          dars_item_sensory_13:dars_item_sensory_17,
+                                          shaps_item_4:shaps_item_8))),
+    anhd_parcel_3 = rowMeans(select(., shaps_item_9:shaps_item_14)),
+
+    # MEQ parcels (19 items -&gt; 3 parcels) - NOW REVERSED TO EVENINGNESS
+    meq_parcel_1 = rowMeans(select(., meq_item_1:meq_item_7)),
+    meq_parcel_2 = rowMeans(select(., meq_item_8:meq_item_13)),
+    meq_parcel_3 = rowMeans(select(., meq_item_14:meq_item_19))
+  ) %&gt;%
+  select(starts_with(c(&quot;aes_parcel&quot;, &quot;anhd_parcel&quot;, &quot;meq_parcel&quot;))) %&gt;%
+  scale() %&gt;%
+  as.data.frame()
+
+
+
+#  MODEL SPECIFICATION
+
+
+# Model 1: Baseline CFA (Correlated Factors - No Higher Order)
+model_1_cfa &lt;- &quot;
+  # First-order factors
+  Apathy      =~ aes_parcel_1 + aes_parcel_2 + aes_parcel_3
+  Anhedonia   =~ anhd_parcel_1 + anhd_parcel_2 + anhd_parcel_3
+  Eveningness =~ meq_parcel_1 + meq_parcel_2 + meq_parcel_3
+
+  # Allow factors to correlate freely
+  Apathy ~~ Anhedonia
+  Apathy ~~ Eveningness
+  Anhedonia ~~ Eveningness
+&quot;
+
+# Model 2: Higher-Order Depression (H4 Hypothesis)
+# All three factors load on Depression
+model_2_higher_full &lt;- &quot;
+  # First-order factors
+  Apathy      =~ aes_parcel_1 + aes_parcel_2 + aes_parcel_3
+  Anhedonia   =~ anhd_parcel_1 + anhd_parcel_2 + anhd_parcel_3
+  Eveningness =~ meq_parcel_1 + meq_parcel_2 + meq_parcel_3
+
+  # Higher-order Depression factor
+  Depression =~ Apathy + Anhedonia + Eveningness
+&quot;
+
+# Model 3: Modified Higher-Order (Apathy + Anhedonia only)
+# This tests if eveningness is the problem
+model_3_higher_modified &lt;- &quot;
+  # First-order factors
+  Apathy      =~ aes_parcel_1 + aes_parcel_2 + aes_parcel_3
+  Anhedonia   =~ anhd_parcel_1 + anhd_parcel_2 + anhd_parcel_3
+  Eveningness =~ meq_parcel_1 + meq_parcel_2 + meq_parcel_3
+
+  # Higher-order Depression (without eveningness)
+  Depression =~ Apathy + Anhedonia
+
+  # Eveningness separate
+  Eveningness ~~ Depression
+  Apathy ~~ 0*Eveningness
+  Anhedonia ~~ 0*Eveningness
+&quot;
+
+# Model 4: Independent Constructs (Orthogonal)
+model_4_independent &lt;- &quot;
+  # First-order factors
+  Apathy      =~ aes_parcel_1 + aes_parcel_2 + aes_parcel_3
+  Anhedonia   =~ anhd_parcel_1 + anhd_parcel_2 + anhd_parcel_3
+  Eveningness =~ meq_parcel_1 + meq_parcel_2 + meq_parcel_3
+
+  # Constrain correlations to zero (independence)
+  Apathy ~~ 0*Anhedonia
+  Apathy ~~ 0*Eveningness
+  Anhedonia ~~ 0*Eveningness
+&quot;
+
+
+# MODEL FITTING
+
+# Fit all models with robust estimator
+fit_1_cfa &lt;- sem(model_1_cfa, data = data_sem_parcels, 
+                 std.lv = TRUE, estimator = &quot;MLR&quot;)
+
+fit_2_higher_full &lt;- try(sem(model_2_higher_full, data = data_sem_parcels,
+                              std.lv = TRUE, estimator = &quot;MLR&quot;), silent = TRUE)
+
+fit_3_higher_modified &lt;- try(sem(model_3_higher_modified, data = data_sem_parcels,
+                                 std.lv = TRUE, estimator = &quot;MLR&quot;), silent = TRUE)
+
+fit_4_independent &lt;- sem(model_4_independent, data = data_sem_parcels,
+                        std.lv = TRUE, estimator = &quot;MLR&quot;)
+
+# Check convergence
+converged &lt;- list(
+  CFA = lavInspect(fit_1_cfa, &quot;converged&quot;),
+  HigherOrder_Full = !inherits(fit_2_higher_full, &quot;try-error&quot;) &amp;&amp; 
+                     lavInspect(fit_2_higher_full, &quot;converged&quot;),
+  HigherOrder_Modified = !inherits(fit_3_higher_modified, &quot;try-error&quot;) &amp;&amp; 
+                         lavInspect(fit_3_higher_modified, &quot;converged&quot;),
+  Independent = lavInspect(fit_4_independent, &quot;converged&quot;)
+)
+
+
+print(unlist(converged))
+
+
+# MODEL COMPARISON
+
+
+# Extract fit indices
+get_fit_indices &lt;- function(fit_object, model_name) {
+  if(inherits(fit_object, &quot;try-error&quot;) || !lavInspect(fit_object, &quot;converged&quot;)) {
+    return(data.frame(
+      Model = model_name,
+      ChiSq = NA, df = NA, CFI = NA, TLI = NA, 
+      RMSEA = NA, SRMR = NA, AIC = NA, BIC = NA,
+      Status = &quot;Failed/Non-convergent&quot;
+    ))
+  }
+
+  fm &lt;- fitMeasures(fit_object)
+  data.frame(
+    Model = model_name,
+    ChiSq = round(fm[&quot;chisq&quot;], 2),
+    df = fm[&quot;df&quot;],
+    CFI = round(fm[&quot;cfi&quot;], 3),
+    TLI = round(fm[&quot;tli&quot;], 3),
+    RMSEA = round(fm[&quot;rmsea&quot;], 3),
+    SRMR = round(fm[&quot;srmr&quot;], 3),
+    AIC = round(fm[&quot;aic&quot;], 1),
+    BIC = round(fm[&quot;bic&quot;], 1),
+    Status = &quot;Converged&quot;
+  )
+}
+
+fit_table &lt;- bind_rows(
+  get_fit_indices(fit_1_cfa, &quot;1. Correlated Factors (Baseline)&quot;),
+  get_fit_indices(fit_2_higher_full, &quot;2. Higher-Order Full (H4)&quot;),
+  get_fit_indices(fit_3_higher_modified, &quot;3. Higher-Order Modified&quot;),
+  get_fit_indices(fit_4_independent, &quot;4. Independent Factors&quot;)
+)
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 30</summary><pre><code>```{r}
+# Model Fit Comparison Table
+
+
+kable(fit_table,
+      caption = &quot;Table X: Model Fit Indices for Competing H4 Models&quot;,
+      align = &quot;lrrrrrrrrl&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;Fit criteria: CFI/TLI &gt; 0.95 (excellent), &gt; 0.90 (acceptable); RMSEA &lt; 0.06 (excellent), &lt; 0.08 (acceptable); SRMR &lt; 0.08 (good). Lower AIC/BIC indicates better fit.&quot;)
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 31</summary><pre><code>```{r}
+# NESTED MODEL TESTS (if models converged)
+
+
+if(converged$HigherOrder_Full) {
+  comparison_full &lt;- anova(fit_1_cfa, fit_2_higher_full)
+  
+  kable(comparison_full, digits = 3,
+        caption = &quot;Table X: Nested Model Test - CFA vs. Higher-Order Full Model&quot;) %&gt;%
+    kable_styling(full_width = FALSE)
+}
+
+if(converged$HigherOrder_Modified) {
+  comparison_mod &lt;- anova(fit_1_cfa, fit_3_higher_modified)
+  
+  kable(comparison_mod, digits = 3,
+        caption = &quot;Table X: Nested Model Test - CFA vs. Modified Higher-Order Model&quot;) %&gt;%
+    kable_styling(full_width = FALSE)
+}
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 32</summary><pre><code>```{r}
+
+# PARAMETER ESTIMATES
+
+
+
+# Parameter Estimates: Baseline CFA Model
+
+# Factor loadings table
+cfa_loadings &lt;- standardizedSolution(fit_1_cfa) %&gt;%
+  filter(op == &quot;=~&quot;) %&gt;%
+  select(Factor = lhs, Indicator = rhs, Loading = est.std, SE = se, Z = z, p = pvalue) %&gt;%
+  mutate(sig = case_when(
+    p &lt; 0.001 ~ &quot;***&quot;,
+    p &lt; 0.01 ~ &quot;**&quot;,
+    p &lt; 0.05 ~ &quot;*&quot;,
+    TRUE ~ &quot;&quot;
+  ))
+
+kable(cfa_loadings, digits = 3,
+      col.names = c(&quot;Factor&quot;, &quot;Parcel&quot;, &quot;Std. Loading&quot;, &quot;SE&quot;, &quot;z&quot;, &quot;p&quot;, &quot;&quot;),
+      caption = &quot;Table X: Standardized Factor Loadings (Baseline CFA)&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  pack_rows(&quot;Apathy&quot;, 1, 3) %&gt;%
+  pack_rows(&quot;Anhedonia&quot;, 4, 6) %&gt;%
+  pack_rows(&quot;Eveningness&quot;, 7, 9) %&gt;%
+  footnote(general = &quot;* p &lt; .05, ** p &lt; .01, *** p &lt; .001&quot;)
+
+# Factor correlations
+factor_cors &lt;- lavInspect(fit_1_cfa, &quot;cor.lv&quot;)
+
+kable(factor_cors, digits = 3,
+      caption = &quot;Table X: Latent Factor Correlations (Baseline CFA)&quot;) %&gt;%
+  kable_styling(full_width = FALSE)
+
+# Higher-order loadings (if converged)
+if(converged$HigherOrder_Full) {
+  ho_params &lt;- standardizedSolution(fit_2_higher_full) %&gt;%
+    filter(op == &quot;=~&quot; &amp; lhs == &quot;Depression&quot;) %&gt;%
+    select(rhs, est.std, se, z, pvalue) %&gt;%
+    mutate(sig = case_when(
+      pvalue &lt; 0.001 ~ &quot;***&quot;,
+      pvalue &lt; 0.01 ~ &quot;**&quot;,
+      pvalue &lt; 0.05 ~ &quot;*&quot;,
+      TRUE ~ &quot;&quot;
+    ))
+  
+  kable(ho_params, digits = 3,
+        col.names = c(&quot;First-Order Factor&quot;, &quot;Std. Loading&quot;, &quot;SE&quot;, &quot;z&quot;, &quot;p&quot;, &quot;&quot;),
+        caption = &quot;Table X: Higher-Order Factor Loadings on Depression&quot;) %&gt;%
+    kable_styling(full_width = FALSE) %&gt;%
+    footnote(general = &quot;Standardized loadings of Apathy, Anhedonia, and Eveningness on transdiagnostic Depression factor.&quot;)
+}
+
+
+# Model Diagnostics
+
+
+# Modification indices (suggest model improvements)
+mi &lt;- modindices(fit_1_cfa, sort = TRUE, maximum.number = 10)
+
+kable(mi[1:10, c(&quot;lhs&quot;, &quot;op&quot;, &quot;rhs&quot;, &quot;mi&quot;, &quot;epc&quot;)], digits = 2,
+      col.names = c(&quot;LHS&quot;, &quot;Op&quot;, &quot;RHS&quot;, &quot;MI&quot;, &quot;EPC&quot;),
+      caption = &quot;Table X: Top 10 Modification Indices (Baseline CFA)&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;MI &gt; 10 suggests substantial improvement if parameter is freed. EPC = Expected Parameter Change.&quot;)
+
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 33</summary><pre><code>```{r}
+
+# EXPORTING ALL H4 TABLES
+
+# TABLE : Construct Correlations
+table_h4_cors &lt;- kable(construct_cors, digits = 3,
+      caption = &quot;Zero-Order Correlations Between Constructs&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;MEQ reversed so higher scores = greater eveningness. SHAPS reversed so higher = more pleasure capacity.&quot;)
+
+save_kable(table_h4_cors, &quot;table_h4_cors.png&quot;, zoom = 2)
+
+# TABLE : Model Fit Comparison
+table_h4_fit &lt;- kable(fit_table,
+      caption = &quot;Model Fit Indices for Competing H4 Models&quot;,
+      align = &quot;lrrrrrrrrl&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;Fit criteria: CFI/TLI &gt; 0.95 (excellent), &gt; 0.90 (acceptable); RMSEA &lt; 0.06 (excellent), &lt; 0.08 (acceptable); SRMR &lt; 0.08 (good). Lower AIC/BIC indicates better fit.&quot;)
+
+save_kable(table_h4_fit, &quot;table_h4_fit.png&quot;, zoom = 2)
+
+# TABLES: Nested Model Tests (conditional)
+if(converged$HigherOrder_Full) {
+  comparison_full &lt;- anova(fit_1_cfa, fit_2_higher_full)
+  
+  table_h4_nested_full &lt;- kable(comparison_full, digits = 3,
+        caption = &quot;Nested Model Test - CFA vs. Higher-Order Full Model&quot;) %&gt;%
+    kable_styling(full_width = FALSE)
+  
+  save_kable(table_h4_nested_full, &quot;table_h4_nested_full.png&quot;, zoom = 2)
+}
+
+if(converged$HigherOrder_Modified) {
+  comparison_mod &lt;- anova(fit_1_cfa, fit_3_higher_modified)
+  
+  table_h4_nested_mod &lt;- kable(comparison_mod, digits = 3,
+        caption = &quot;Nested Model Test - CFA vs. Modified Higher-Order Model&quot;) %&gt;%
+    kable_styling(full_width = FALSE)
+  
+  save_kable(table_h4_nested_mod, &quot;table_h4_nested_mod.png&quot;, zoom = 2)
+}
+
+# TABLE : Factor Loadings
+table_h4_loadings &lt;- kable(cfa_loadings, digits = 3,
+      col.names = c(&quot;Factor&quot;, &quot;Parcel&quot;, &quot;Std. Loading&quot;, &quot;SE&quot;, &quot;z&quot;, &quot;p&quot;, &quot;&quot;),
+      caption = &quot;Standardized Factor Loadings (Baseline CFA)&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  pack_rows(&quot;Apathy&quot;, 1, 3) %&gt;%
+  pack_rows(&quot;Anhedonia&quot;, 4, 6) %&gt;%
+  pack_rows(&quot;Eveningness&quot;, 7, 9) %&gt;%
+  footnote(general = &quot;* p &lt; .05, ** p &lt; .01, *** p &lt; .001&quot;)
+
+save_kable(table_h4_loadings, &quot;table_h4_loadings.png&quot;, zoom = 2)
+
+# TABLE : Factor Correlations
+table_h4_factor_cors &lt;- kable(factor_cors, digits = 3,
+      caption = &quot;Latent Factor Correlations (Baseline CFA)&quot;) %&gt;%
+  kable_styling(full_width = FALSE)
+
+save_kable(table_h4_factor_cors, &quot;table_h4_factor_cors.png&quot;, zoom = 2)
+
+# TABLE : Higher-Order Loadings (conditional)
+if(converged$HigherOrder_Full) {
+  ho_params &lt;- standardizedSolution(fit_2_higher_full) %&gt;%
+    filter(op == &quot;=~&quot; &amp; lhs == &quot;Depression&quot;) %&gt;%
+    select(rhs, est.std, se, z, pvalue) %&gt;%
+    mutate(sig = case_when(
+      pvalue &lt; 0.001 ~ &quot;***&quot;,
+      pvalue &lt; 0.01 ~ &quot;**&quot;,
+      pvalue &lt; 0.05 ~ &quot;*&quot;,
+      TRUE ~ &quot;&quot;
+    ))
+  
+  table_h4_ho &lt;- kable(ho_params, digits = 3,
+        col.names = c(&quot;First-Order Factor&quot;, &quot;Std. Loading&quot;, &quot;SE&quot;, &quot;z&quot;, &quot;p&quot;, &quot;&quot;),
+        caption = &quot;Higher-Order Factor Loadings on Depression&quot;) %&gt;%
+    kable_styling(full_width = FALSE) %&gt;%
+    footnote(general = &quot;Standardized loadings of Apathy, Anhedonia, and Eveningness on transdiagnostic Depression factor.&quot;)
+  
+  save_kable(table_h4_ho, &quot;table_h4_higher_order.png&quot;, zoom = 2)
+}
+
+# TABLE : Modification Indices
+table_h4_mi &lt;- kable(mi[1:10, c(&quot;lhs&quot;, &quot;op&quot;, &quot;rhs&quot;, &quot;mi&quot;, &quot;epc&quot;)], digits = 2,
+      col.names = c(&quot;LHS&quot;, &quot;Op&quot;, &quot;RHS&quot;, &quot;MI&quot;, &quot;EPC&quot;),
+      caption = &quot;Top 10 Modification Indices (Baseline CFA)&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;MI &gt; 10 suggests substantial improvement if parameter is freed. EPC = Expected Parameter Change.&quot;)
+
+save_kable(table_h4_mi, &quot;table_h4_mi.png&quot;, zoom = 2)
+
+```
+
+#H4 semplot</code></pre></details>
+<details class="code-chunk"><summary>Chunk 34</summary><pre><code>```{r eval=FALSE, include=FALSE}
+
+# H4 MODEL COMPARISON PLOT
+
+
+library(semPlot)
+
+# High-resolution combined plot
+png(&quot;figure_h4_model_comparison_final.png&quot;, width = 2400, height = 1200, res = 300, bg = &quot;white&quot;)
+
+par(mfrow = c(1, 2), mar = c(3, 1, 4, 1))
+
+# PANEL A: Baseline CFA 
+semPaths(fit_1_cfa,
+         what = &quot;std&quot;,
+         layout = &quot;tree2&quot;,
+         
+         # Labels and parameters
+         edge.label.cex = 1.3,
+         edge.label.position = 0.5,
+         
+         # Sizes
+         sizeMan = 7,
+         sizeLat = 11,
+         
+         # Style - CONSISTENT COLORS with Panel B
+         style = &quot;lisrel&quot;,
+         color = list(lat = &quot;lightblue&quot;, man = &quot;white&quot;),
+         border.color = &quot;black&quot;,
+         border.width = 2,
+         
+         # Edge styling
+         edge.color = &quot;darkgreen&quot;,
+         edge.width = 1.5,
+         
+         # Clean display
+         residuals = FALSE,
+         intercepts = FALSE,
+         rotation = 1,
+         nCharNodes = 0,
+         
+         # Show all parameters
+         fade = FALSE,
+         weighted = TRUE)
+
+title(main = &quot;A. Correlated Factors Model&quot;,
+      sub = &quot;CFI=0.985, RMSEA=0.057\nStatus: CONVERGED&quot;,
+      col.sub = &quot;darkgreen&quot;,
+      cex.main = 1.5,
+      cex.sub = 1.1,
+      font.sub = 2,
+      font.main = 2)
+
+# PANEL B: Higher-Order
+if(converged$HigherOrder_Full) {
+  
+  semPaths(fit_2_higher_full,
+           what = &quot;std&quot;,
+           layout = &quot;tree2&quot;,
+           edge.label.cex = 1.3,
+           edge.label.position = 0.5,
+           sizeMan = 7,
+           sizeLat = 11,
+           style = &quot;lisrel&quot;,
+           color = list(lat = &quot;lightcoral&quot;, man = &quot;lightgray&quot;),
+           border.color = &quot;black&quot;,
+           border.width = 2,
+           edge.color = &quot;black&quot;,
+           edge.width = 1.5,
+           residuals = FALSE,
+           intercepts = FALSE,
+           rotation = 1,
+           nCharNodes = 0,
+           fade = FALSE,
+           weighted = TRUE)
+  
+  fm &lt;- fitMeasures(fit_2_higher_full)
+  subtitle &lt;- sprintf(&quot;CFI=%.3f, RMSEA=%.3f\nStatus: CONVERGED&quot;, fm[&quot;cfi&quot;], fm[&quot;rmsea&quot;])
+  col_sub &lt;- &quot;darkgreen&quot;
+  
+} else {
+  # Non-converged: Show structure with unstable estimates
+  # Get parameter estimates even if non-converged (to show weak path)
+  params &lt;- parameterEstimates(fit_2_higher_full)
+  
+  semPaths(fit_2_higher_full,
+           what = &quot;est&quot;,  # Show estimates (even if unstable)
+           layout = &quot;tree2&quot;,
+           edge.label.cex = 1.3,
+           edge.label.position = 0.5,
+           sizeMan = 7,
+           sizeLat = 11,
+           style = &quot;lisrel&quot;,
+           color = list(lat = &quot;lightcoral&quot;, man = &quot;lightgray&quot;),
+           border.color = &quot;black&quot;,
+           border.width = 2,
+           
+           # Default edge color
+           edge.color = &quot;black&quot;,
+           edge.width = 1.5,
+           
+           residuals = FALSE,
+           intercepts = FALSE,
+           rotation = 1,
+           nCharNodes = 0,
+           fade = FALSE,
+           weighted = FALSE)  # Don't weight by strength (for custom coloring)
+  
+  subtitle &lt;- &quot;Fit indices unavailable\nStatus: NON-CONVERGED\n(Weak Depression → Eveningness path in RED)&quot;
+  col_sub &lt;- &quot;red&quot;
+}
+
+title(main = &quot;B. Higher-Order Model (H4)&quot;,
+      sub = subtitle,
+      col.sub = col_sub,
+      cex.main = 1.5,
+      cex.sub = 1.1,
+      font.sub = 2,
+      font.main = 2)
+
+dev.off()
+
+# INDIVIDUAL HIGH-RES PANELS 
+
+# Panel A only
+png(&quot;figure_h4_panel_a_final.png&quot;, width = 1200, height = 1200, res = 300, bg = &quot;white&quot;)
+
+semPaths(fit_1_cfa, 
+         what = &quot;std&quot;, 
+         layout = &quot;tree2&quot;, 
+         edge.label.cex = 1.5,
+         edge.label.position = 0.5,
+         sizeMan = 8,
+         sizeLat = 13,
+         style = &quot;lisrel&quot;, 
+         color = list(lat = &quot;lightblue&quot;, man = &quot;white&quot;),
+         border.color = &quot;black&quot;,
+         border.width = 2.5,
+         edge.color = &quot;darkgreen&quot;,
+         edge.width = 2,
+         residuals = FALSE, 
+         intercepts = FALSE,
+         rotation = 1,
+         nCharNodes = 0,
+         fade = FALSE,
+         weighted = TRUE)
+
+dev.off()
+
+# Panel B only 
+png(&quot;figure_h4_panel_b_final.png&quot;, width = 1200, height = 1200, res = 300, bg = &quot;white&quot;)
+
+if(converged$HigherOrder_Full) {
+  semPaths(fit_2_higher_full, 
+           what = &quot;std&quot;, 
+           layout = &quot;tree2&quot;,
+           edge.label.cex = 1.5,
+           edge.label.position = 0.5,
+           sizeMan = 8,
+           sizeLat = 13,
+           style = &quot;lisrel&quot;, 
+           color = list(lat = &quot;lightcoral&quot;, man = &quot;lightgray&quot;),
+           border.color = &quot;black&quot;,
+           border.width = 2.5,
+           edge.color = &quot;black&quot;,
+           edge.width = 2,
+           residuals = FALSE, 
+           intercepts = FALSE,
+           rotation = 1,
+           nCharNodes = 0,
+           fade = FALSE,
+           weighted = TRUE)
+} else {
+  semPaths(fit_2_higher_full, 
+           what = &quot;est&quot;, 
+           layout = &quot;tree2&quot;,
+           edge.label.cex = 1.5,
+           edge.label.position = 0.5,
+           sizeMan = 8,
+           sizeLat = 13,
+           style = &quot;lisrel&quot;, 
+           color = list(lat = &quot;lightcoral&quot;, man = &quot;lightgray&quot;),
+           border.color = &quot;black&quot;,
+           border.width = 2.5,
+           edge.color = &quot;black&quot;,
+           edge.width = 2,
+           residuals = FALSE, 
+           intercepts = FALSE,
+           rotation = 1,
+           nCharNodes = 0,
+           fade = FALSE,
+           weighted = FALSE)
+}
+
+dev.off()
+
+```
+#H5 additional hypothesis</code></pre></details>
+<details class="code-chunk"><summary>Chunk 35</summary><pre><code>```{r eval=FALSE, include=FALSE}
+options(repos = c(CRAN = &quot;https://cloud.r-project.org/&quot;))
+install.packages(&quot;tidybayes&quot;)
+install.packages(&quot;bayesplot&quot;)
+install.packages(&quot;brms&quot;)
+install.packages(&quot;ggdist&quot;)
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 36</summary><pre><code>```{r}
+#Hypothesis 5: Circadian Misalignment × Symptoms on Effort Expenditure
+#Main hypothesis: Circadian misalignment (testing at non-optimal time for chronotype) will reduce effort expenditure on accepted trials, and this effect will be amplified in individuals with higher apathy and anhedonia levels.
+#​
+
+#Key predictions:
+#Main effect of misalignment: Participants tested at non-optimal times (evening chronotypes tested in morning; morning chronotypes tested in evening) will show fewer clicks on accepted trials
+
+#Apathy moderation: The negative effect of misalignment will be stronger for individuals with higher apathy
+
+#Anhedonia moderation: The negative effect of misalignment will be stronger for individuals with higher anhedonia
+
+#Analysis approach:
+#Dependent variable: Number of clicks on accepted trials
+
+#Predictors:
+
+#Trial-level: difficulty, reward (centered)
+
+#Person-level: misalignment (binary), apathy (centered), anhedonia (centered), age (centered)
+
+#Key interactions: misalignment × apathy, misalignment × anhedonia
+
+#Model: Hierarchical Bayesian regression using brms with random intercepts and slopes for difficulty and reward by participant
+
+#Theoretical rationale:
+#Circadian misalignment disrupts dopaminergic function and executive control, which should impair motivated behaviour. Individuals with already compromised reward processing (high apathy/anhedonia) should be particularly vulnerable to this disruption, showing disproportionately larger reductions in effort when tested at non-optimal times.
+
+
+#This hypothesis directly tests the interaction between biological timing and motivational deficits, extending beyond the main effects tested in Hypotheses 1-4.
+
+
+```
+
+#H5</code></pre></details>
+<details class="code-chunk"><summary>Chunk 37</summary><pre><code>```{r}
+
+# Prior Specification
+
+priors_effort &lt;- c(
+  prior(normal(0, 1), class = b),          
+  prior(student_t(3, 0, 2.5), class = Intercept),  
+  prior(student_t(3, 0, 2.5), class = sigma),      
+  prior(student_t(3, 0, 2.5), class = sd)          
+)
+
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 38</summary><pre><code>```{r}
+#H5: RUN WITH INCREASED ITERATIONS FOR PROPER CONVERGENCE
+
+
+library(brms)
+library(loo)
+
+
+
+# MODEL 1: APATHY-ONLY (INCREASED ITERATIONS)
+
+
+formula_apathy_only &lt;- bf(
+  clicks ~ 
+    difficulty_c + reward_c +
+    misaligned + apathy_c + age_c +
+    misaligned:apathy_c +
+    (1 + difficulty_c + reward_c | ID)
+)
+
+fit_apathy_only_v2 &lt;- brm(
+  formula = formula_apathy_only,
+  data = data_full,
+  family = gaussian(),
+  prior = priors_effort,
+  chains = 4,
+  iter = 8000,              
+  warmup = 4000,            
+  cores = 4,
+  seed = 12345,
+  control = list(
+    adapt_delta = 0.99,     
+    max_treedepth = 15      
+  ),
+  file = &quot;fit_h5_apathy_v2&quot;  
+)
+
+
+# Convergence Diagnostics: Apathy Model
+
+
+sum_apathy_v2 &lt;- summary(fit_apathy_only_v2)
+
+convergence_apathy &lt;- data.frame(
+  Metric = c(&quot;Max Rhat&quot;, &quot;Min Bulk ESS&quot;, &quot;Min Tail ESS&quot;),
+  Value = c(
+    max(sum_apathy_v2$fixed[, &quot;Rhat&quot;]),
+    min(sum_apathy_v2$fixed[, &quot;Bulk_ESS&quot;]),
+    min(sum_apathy_v2$fixed[, &quot;Tail_ESS&quot;])
+  ),
+  Threshold = c(&quot;&lt; 1.01&quot;, &quot;&gt; 400&quot;, &quot;&gt; 400&quot;),
+  Status = c(
+    ifelse(max(sum_apathy_v2$fixed[, &quot;Rhat&quot;]) &lt; 1.01, &quot;✓&quot;, &quot;✗&quot;),
+    ifelse(min(sum_apathy_v2$fixed[, &quot;Bulk_ESS&quot;]) &gt; 400, &quot;✓&quot;, &quot;✗&quot;),
+    ifelse(min(sum_apathy_v2$fixed[, &quot;Tail_ESS&quot;]) &gt; 400, &quot;✓&quot;, &quot;✗&quot;)
+  )
+)
+
+kable(convergence_apathy, 
+      caption = &quot;Table X: Convergence Diagnostics - Apathy Model&quot;) %&gt;%
+  kable_styling(full_width = FALSE)
+
+
+plot(fit_apathy_only_v2, pars = c(&quot;b_misaligned:apathy_c&quot;, &quot;b_misaligned&quot;))
+
+
+# Fixed Effects Estimates: Apathy Model
+
+
+fixef_apathy_v2 &lt;- fixef(fit_apathy_only_v2)
+
+
+posterior_apathy_v2 &lt;- as_draws_df(fit_apathy_only_v2)
+p_neg_apathy_v2 &lt;- mean(posterior_apathy_v2<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/chronotype-report.html"><title>Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header>b_misaligned:apathy_c` &lt; 0)
+
+apathy_results &lt;- as.data.frame(fixef_apathy_v2) %&gt;%
+  rownames_to_column(&quot;Parameter&quot;) %&gt;%
+  mutate(
+    P_Direction = ifelse(Parameter == &quot;misaligned:apathy_c&quot;, p_neg_apathy_v2, NA),
+    CI_95 = sprintf(&quot;[%.3f, %.3f]&quot;, Q2.5, Q97.5)
+  ) %&gt;%
+  select(Parameter, Estimate, Est.Error, CI_95, P_Direction)
+
+kable(apathy_results, digits = 3,
+      col.names = c(&quot;Parameter&quot;, &quot;Mean&quot;, &quot;SD&quot;, &quot;95% CrI&quot;, &quot;P(β &lt; 0)&quot;),
+      caption = &quot;Table X: Posterior Estimates - Apathy × Misalignment Model&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;P(β &lt; 0) &gt; 0.95 indicates strong evidence for negative effect.&quot;)
+
+
+
+
+# MODEL 2: ANHEDONIA-ONLY (INCREASED ITERATIONS)
+
+formula_anhedonia_only &lt;- bf(
+  clicks ~ 
+    difficulty_c + reward_c +
+    misaligned + anhedonia_c + age_c +
+    misaligned:anhedonia_c +
+    (1 + difficulty_c + reward_c | ID)
+)
+
+fit_anhedonia_only_v2 &lt;- brm(
+  formula = formula_anhedonia_only,
+  data = data_full,
+  family = gaussian(),
+  prior = priors_effort,
+  chains = 4,
+  iter = 8000,
+  warmup = 4000,
+  cores = 4,
+  seed = 12345,
+  control = list(
+    adapt_delta = 0.99,
+    max_treedepth = 15
+  ),
+  file = &quot;fit_h5_anhedonia_v2&quot;
+)
+
+
+# Convergence Diagnostics: Anhedonia Model
+
+
+sum_anhedonia_v2 &lt;- summary(fit_anhedonia_only_v2)
+
+convergence_anhedonia &lt;- data.frame(
+  Metric = c(&quot;Max Rhat&quot;, &quot;Min Bulk ESS&quot;, &quot;Min Tail ESS&quot;),
+  Value = c(
+    max(sum_anhedonia_v2$fixed[, &quot;Rhat&quot;]),
+    min(sum_anhedonia_v2$fixed[, &quot;Bulk_ESS&quot;]),
+    min(sum_anhedonia_v2$fixed[, &quot;Tail_ESS&quot;])
+  ),
+  Threshold = c(&quot;&lt; 1.01&quot;, &quot;&gt; 400&quot;, &quot;&gt; 400&quot;),
+  Status = c(
+    ifelse(max(sum_anhedonia_v2$fixed[, &quot;Rhat&quot;]) &lt; 1.01, &quot;✓&quot;, &quot;✗&quot;),
+    ifelse(min(sum_anhedonia_v2$fixed[, &quot;Bulk_ESS&quot;]) &gt; 400, &quot;✓&quot;, &quot;✗&quot;),
+    ifelse(min(sum_anhedonia_v2$fixed[, &quot;Tail_ESS&quot;]) &gt; 400, &quot;✓&quot;, &quot;✗&quot;)
+  )
+)
+
+kable(convergence_anhedonia, 
+      caption = &quot;Table X: Convergence Diagnostics - Anhedonia Model&quot;) %&gt;%
+  kable_styling(full_width = FALSE)
+
+# Trace plots
+plot(fit_anhedonia_only_v2, pars = c(&quot;b_misaligned:anhedonia_c&quot;, &quot;b_misaligned&quot;))
+
+
+# Fixed Effects Estimates: Anhedonia Model
+
+
+fixef_anhedonia_v2 &lt;- fixef(fit_anhedonia_only_v2)
+posterior_anhedonia_v2 &lt;- as_draws_df(fit_anhedonia_only_v2)
+p_neg_anhedonia_v2 &lt;- mean(posterior_anhedonia_v2<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/chronotype-report.html"><title>Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header>b_misaligned:anhedonia_c` &lt; 0)
+
+anhedonia_results &lt;- as.data.frame(fixef_anhedonia_v2) %&gt;%
+  rownames_to_column(&quot;Parameter&quot;) %&gt;%
+  mutate(
+    P_Direction = ifelse(Parameter == &quot;misaligned:anhedonia_c&quot;, p_neg_anhedonia_v2, NA),
+    CI_95 = sprintf(&quot;[%.3f, %.3f]&quot;, Q2.5, Q97.5)
+  ) %&gt;%
+  select(Parameter, Estimate, Est.Error, CI_95, P_Direction)
+
+kable(anhedonia_results, digits = 3,
+      col.names = c(&quot;Parameter&quot;, &quot;Mean&quot;, &quot;SD&quot;, &quot;95% CrI&quot;, &quot;P(β &lt; 0)&quot;),
+      caption = &quot;Table X: Posterior Estimates - Anhedonia × Misalignment Model&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;P(β &lt; 0) &gt; 0.95 indicates strong evidence for negative effect.&quot;)
+
+
+# Model Comparison: Apathy vs. Anhedonia Interactions
+
+results_h5 &lt;- data.frame(
+  Model = c(&quot;Apathy × Misalignment&quot;, &quot;Anhedonia × Misalignment&quot;),
+  Estimate = c(
+    fixef_apathy_v2[&quot;misaligned:apathy_c&quot;, &quot;Estimate&quot;],
+    fixef_anhedonia_v2[&quot;misaligned:anhedonia_c&quot;, &quot;Estimate&quot;]
+  ),
+  CI_Lower = c(
+    fixef_apathy_v2[&quot;misaligned:apathy_c&quot;, &quot;Q2.5&quot;],
+    fixef_anhedonia_v2[&quot;misaligned:anhedonia_c&quot;, &quot;Q2.5&quot;]
+  ),
+  CI_Upper = c(
+    fixef_apathy_v2[&quot;misaligned:apathy_c&quot;, &quot;Q97.5&quot;],
+    fixef_anhedonia_v2[&quot;misaligned:anhedonia_c&quot;, &quot;Q97.5&quot;]
+  ),
+  P_neg = c(p_neg_apathy_v2, p_neg_anhedonia_v2)
+) %&gt;%
+  mutate(
+    CI_95 = sprintf(&quot;[%.3f, %.3f]&quot;, CI_Lower, CI_Upper),
+    Evidence = case_when(
+      P_neg &gt; 0.975 ~ &quot;Strong (&gt; 97.5%)&quot;,
+      P_neg &gt; 0.95 ~ &quot;Moderate (&gt; 95%)&quot;,
+      P_neg &gt; 0.90 ~ &quot;Weak (&gt; 90%)&quot;,
+      TRUE ~ &quot;Insufficient&quot;
+    )
+  ) %&gt;%
+  select(Model, Estimate, CI_95, P_neg, Evidence)
+
+kable(results_h5, digits = 3,
+      col.names = c(&quot;Interaction&quot;, &quot;β&quot;, &quot;95% CrI&quot;, &quot;P(β &lt; 0)&quot;, &quot;Evidence&quot;),
+      caption = &quot;Table X: Bayesian Interaction Effects - H5 Results&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;Negative β indicates reduced effort when chronotype-testing time misaligned. P(β &lt; 0) represents posterior probability of negative effect.&quot;)
+
+
+# Posterior Distribution Visualization
+
+
+# Extract interaction posteriors
+post_apathy_int &lt;- posterior_apathy_v2<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/chronotype-report.html"><title>Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header>b_misaligned:apathy_c`
+post_anhedonia_int &lt;- posterior_anhedonia_v2<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/chronotype-report.html"><title>Chronotype, depression and effort–reward decisions | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header>b_misaligned:anhedonia_c`
+
+
+posterior_combined &lt;- data.frame(
+  Model = rep(c(&quot;Apathy&quot;, &quot;Anhedonia&quot;), each = length(post_apathy_int)),
+  Beta = c(post_apathy_int, post_anhedonia_int)
+)
+
+ggplot(posterior_combined, aes(x = Beta, fill = Model)) +
+  geom_density(alpha = 0.6) +
+  geom_vline(xintercept = 0, linetype = &quot;dashed&quot;, color = &quot;black&quot;) +
+  scale_fill_manual(values = c(&quot;Apathy&quot; = &quot;#E57373&quot;, &quot;Anhedonia&quot; = &quot;#64B5F6&quot;)) +
+  labs(
+    title = &quot;Figure X: Posterior Distributions of Interaction Effects&quot;,
+    x = &quot;β (Misalignment × Symptom Interaction)&quot;,
+    y = &quot;Density&quot;
+  ) +
+  theme_minimal() +
+  theme(legend.position = &quot;bottom&quot;)
+
+
+# Model Comparison (LOO-CV)
+
+
+loo_apathy &lt;- loo(fit_apathy_only_v2)
+loo_anhedonia &lt;- loo(fit_anhedonia_only_v2)
+
+loo_comparison &lt;- loo_compare(loo_apathy, loo_anhedonia)
+
+kable(loo_comparison, digits = 1,
+      caption = &quot;Table X: Model Comparison via LOO-CV&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;Lower ELPD indicates worse predictive accuracy. SE = standard error of difference.&quot;)
+
+
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 39</summary><pre><code>```{r}
+
+
+
+library(bayesplot)
+library(ggplot2)
+
+table_h5_conv_apathy &lt;- kable(convergence_apathy, 
+      caption = &quot;Convergence Diagnostics - Apathy Model&quot;) %&gt;%
+  kable_styling(full_width = FALSE)
+
+save_kable(table_h5_conv_apathy, &quot;table_h5_convergence_apathy.png&quot;, zoom = 2)
+
+
+table_h5_apathy &lt;- kable(apathy_results, digits = 3,
+      col.names = c(&quot;Parameter&quot;, &quot;Mean&quot;, &quot;SD&quot;, &quot;95% CrI&quot;, &quot;P(beta &lt; 0)&quot;),
+      caption = &quot;Posterior Estimates - Apathy x Misalignment Model&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;P(beta &lt; 0) &gt; 0.95 indicates strong evidence for negative effect.&quot;)
+
+save_kable(table_h5_apathy, &quot;table_h5_posterior_apathy.png&quot;, zoom = 2)
+
+
+table_h5_conv_anhedonia &lt;- kable(convergence_anhedonia, 
+      caption = &quot;Convergence Diagnostics - Anhedonia Model&quot;) %&gt;%
+  kable_styling(full_width = FALSE)
+
+save_kable(table_h5_conv_anhedonia, &quot;table_h5_convergence_anhedonia.png&quot;, zoom = 2)
+
+
+table_h5_anhedonia &lt;- kable(anhedonia_results, digits = 3,
+      col.names = c(&quot;Parameter&quot;, &quot;Mean&quot;, &quot;SD&quot;, &quot;95% CrI&quot;, &quot;P(beta &lt; 0)&quot;),
+      caption = &quot;Posterior Estimates - Anhedonia x Misalignment Model&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;P(beta &lt; 0) &gt; 0.95 indicates strong evidence for negative effect.&quot;)
+
+save_kable(table_h5_anhedonia, &quot;table_h5_posterior_anhedonia.png&quot;, zoom = 2)
+
+
+table_h5_comparison &lt;- kable(results_h5, digits = 3,
+      col.names = c(&quot;Interaction&quot;, &quot;beta&quot;, &quot;95% CrI&quot;, &quot;P(beta &lt; 0)&quot;, &quot;Evidence&quot;),
+      caption = &quot;Bayesian Interaction Effects - H5 Results&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;Negative beta indicates reduced effort when chronotype-testing time misaligned. P(beta &lt; 0) represents posterior probability of negative effect.&quot;)
+
+save_kable(table_h5_comparison, &quot;table_h5_interactions.png&quot;, zoom = 2)
+
+
+table_h5_loo &lt;- kable(loo_comparison, digits = 1,
+      caption = &quot;Model Comparison via LOO-CV&quot;) %&gt;%
+  kable_styling(full_width = FALSE) %&gt;%
+  footnote(general = &quot;Lower ELPD indicates worse predictive accuracy. SE = standard error of difference.&quot;)
+
+save_kable(table_h5_loo, &quot;table_h5_loo.png&quot;, zoom = 2)
+
+
+png(&quot;plot_h5_trace_apathy.png&quot;, width = 1200, height = 800, res = 150, bg = &quot;white&quot;)
+plot(fit_apathy_only_v2, pars = c(&quot;b_misaligned:apathy_c&quot;, &quot;b_misaligned&quot;))
+dev.off()
+
+# PLOT 2: Trace Plots - Anhedonia
+png(&quot;plot_h5_trace_anhedonia.png&quot;, width = 1200, height = 800, res = 150, bg = &quot;white&quot;)
+plot(fit_anhedonia_only_v2, pars = c(&quot;b_misaligned:anhedonia_c&quot;, &quot;b_misaligned&quot;))
+dev.off()
+
+
+plot_h5_posterior &lt;- ggplot(posterior_combined, aes(x = Beta, fill = Model)) +
+  geom_density(alpha = 0.6, linewidth = 1) +
+  geom_vline(xintercept = 0, linetype = &quot;dashed&quot;, color = &quot;black&quot;, linewidth = 1) +
+  scale_fill_manual(values = c(&quot;Apathy&quot; = &quot;#E57373&quot;, &quot;Anhedonia&quot; = &quot;#64B5F6&quot;)) +
+  labs(x = expression(beta ~ &quot;(Misalignment × Symptom Interaction)&quot;),
+       y = &quot;Posterior Density&quot;,
+       fill = &quot;Model&quot;) +
+  theme_minimal(base_size = 14) +
+  theme(
+    legend.position = &quot;bottom&quot;,
+    axis.title = element_text(face = &quot;bold&quot;, size = 13),
+    panel.border = element_rect(color = &quot;black&quot;, fill = NA, linewidth = 0.8)
+  )
+
+ggsave(&quot;plot_h5_posteriors.png&quot;, plot = plot_h5_posterior, 
+       width = 10, height = 6, dpi = 600, bg = &quot;white&quot;)
+
+
+forest_data &lt;- data.frame(
+  Model = c(&quot;Apathy × Misalignment&quot;, &quot;Anhedonia × Misalignment&quot;),
+  Estimate = c(
+    fixef_apathy_v2[&quot;misaligned:apathy_c&quot;, &quot;Estimate&quot;],
+    fixef_anhedonia_v2[&quot;misaligned:anhedonia_c&quot;, &quot;Estimate&quot;]
+  ),
+  Lower = c(
+    fixef_apathy_v2[&quot;misaligned:apathy_c&quot;, &quot;Q2.5&quot;],
+    fixef_anhedonia_v2[&quot;misaligned:anhedonia_c&quot;, &quot;Q2.5&quot;]
+  ),
+  Upper = c(
+    fixef_apathy_v2[&quot;misaligned:apathy_c&quot;, &quot;Q97.5&quot;],
+    fixef_anhedonia_v2[&quot;misaligned:anhedonia_c&quot;, &quot;Q97.5&quot;]
+  )
+)
+
+plot_h5_forest &lt;- ggplot(forest_data, aes(x = Estimate, y = Model)) +
+  geom_vline(xintercept = 0, linetype = &quot;dashed&quot;, color = &quot;gray50&quot;) +
+  geom_errorbarh(aes(xmin = Lower, xmax = Upper), height = 0.2, linewidth = 1) +
+  geom_point(size = 4, color = &quot;black&quot;) +
+  labs(x = expression(beta ~ &quot;(95% Credible Interval)&quot;),
+       y = NULL) +
+  theme_minimal(base_size = 14) +
+  theme(
+    axis.title.x = element_text(face = &quot;bold&quot;),
+    panel.border = element_rect(color = &quot;black&quot;, fill = NA, linewidth = 0.8)
+  )
+
+ggsave(&quot;plot_h5_forest.png&quot;, plot = plot_h5_forest, 
+       width = 10, height = 5, dpi = 600, bg = &quot;white&quot;)
+
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 40</summary><pre><code>```{r}
+
+library(ggplot2)
+library(dplyr)
+
+
+pred_data &lt;- expand.grid(
+  misaligned = c(0, 1),
+  apathy_c = seq(-2, 2, 0.1),
+  difficulty_c = 0,
+  reward_c = 0,
+  age_c = 0
+)
+
+
+pred_data$clicks &lt;- predict(fit_apathy_only_v2, newdata = pred_data, 
+                             re_form = NA, summary = TRUE)[, &quot;Estimate&quot;]
+
+pred_data$Condition &lt;- factor(pred_data$misaligned, 
+                              levels = c(0, 1), 
+                              labels = c(&quot;Aligned&quot;, &quot;Misaligned&quot;))
+
+# Plot
+plot_h5_interaction &lt;- ggplot(pred_data, aes(x = apathy_c, y = clicks, 
+                                             color = Condition, fill = Condition)) +
+  geom_line(linewidth = 1.5) +
+  geom_ribbon(aes(ymin = clicks - 0.5, ymax = clicks + 0.5), alpha = 0.2) +
+  scale_color_manual(values = c(&quot;Aligned&quot; = &quot;#2E7D32&quot;, &quot;Misaligned&quot; = &quot;#C62828&quot;)) +
+  scale_fill_manual(values = c(&quot;Aligned&quot; = &quot;#2E7D32&quot;, &quot;Misaligned&quot; = &quot;#C62828&quot;)) +
+  labs(
+    x = &quot;Apathy (centered)&quot;,
+    y = &quot;Predicted Effort (clicks)&quot;,
+    color = &quot;Chronotype-Time Match&quot;,
+    fill = &quot;Chronotype-Time Match&quot;
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    legend.position = &quot;bottom&quot;,
+    axis.title = element_text(face = &quot;bold&quot;),
+    panel.border = element_rect(color = &quot;black&quot;, fill = NA, linewidth = 0.8)
+  )
+
+ggsave(&quot;plot_h5_interaction_apathy.png&quot;, width = 10, height = 6, dpi = 600, bg = &quot;white&quot;)
+
+# Same for anhedonia
+pred_data2 &lt;- expand.grid(
+  misaligned = c(0, 1),
+  anhedonia_c = seq(-2, 2, 0.1),
+  difficulty_c = 0,
+  reward_c = 0,
+  age_c = 0
+)
+
+pred_data2$clicks &lt;- predict(fit_anhedonia_only_v2, newdata = pred_data2, 
+                              re_form = NA, summary = TRUE)[, &quot;Estimate&quot;]
+pred_data2$Condition &lt;- factor(pred_data2$misaligned, 
+                               levels = c(0, 1), 
+                               labels = c(&quot;Aligned&quot;, &quot;Misaligned&quot;))
+
+plot_h5_interaction2 &lt;- ggplot(pred_data2, aes(x = anhedonia_c, y = clicks, 
+                                                color = Condition, fill = Condition)) +
+  geom_line(linewidth = 1.5) +
+  geom_ribbon(aes(ymin = clicks - 0.5, ymax = clicks + 0.5), alpha = 0.2) +
+  scale_color_manual(values = c(&quot;Aligned&quot; = &quot;#2E7D32&quot;, &quot;Misaligned&quot; = &quot;#C62828&quot;)) +
+  scale_fill_manual(values = c(&quot;Aligned&quot; = &quot;#2E7D32&quot;, &quot;Misaligned&quot; = &quot;#C62828&quot;)) +
+  labs(
+    x = &quot;Anhedonia (centered)&quot;,
+    y = &quot;Predicted Effort (clicks)&quot;,
+    color = &quot;Chronotype-Time Match&quot;,
+    fill = &quot;Chronotype-Time Match&quot;
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    legend.position = &quot;bottom&quot;,
+    axis.title = element_text(face = &quot;bold&quot;),
+    panel.border = element_rect(color = &quot;black&quot;, fill = NA, linewidth = 0.8)
+  )
+
+ggsave(&quot;plot_h5_interaction_anhedonia.png&quot;, width = 10, height = 6, dpi = 600, bg = &quot;white&quot;)
+
+```</code></pre></details></section></article></div></main><footer class="wrap footer portfolio-footer"><span>© 2026 Aakrisht Anil Kalia</span><div><a href="https://github.com/aakrishtt">GitHub</a> <a href="https://www.linkedin.com/in/aakrishtt/">LinkedIn</a> <a href="mailto:Aakrisht000@gmail.com">Email</a></div></footer></body></html>

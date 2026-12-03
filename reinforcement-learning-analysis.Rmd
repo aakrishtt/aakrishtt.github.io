@@ -1,0 +1,610 @@
+---
+title: " Computational Cognitive Modelling Assignment"
+author: "Aakrisht Anil Kalia"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```
+
+#Libraries
+
+```{r}
+library(rstan)
+library(hBayesDM)
+library(loo)
+library(bayesplot)
+library(tidyverse)
+library(corrplot)
+library(scales)
+options(mc.cores = parallel::detectCores())
+rstan_options(auto_write = TRUE)
+```
+
+
+
+## Data Loading & Validation
+
+```{r}
+raw_df <- read.table("bandit_data.txt", header = TRUE, sep = "\t")
+
+dim(raw_df)
+length(unique(raw_df$subjID))
+summary(raw_df)
+```
+```{r}
+theme_report <- function(base_size = 12) {
+  theme_classic(base_size = base_size) +
+    theme(
+      text = element_text(color = "black"),
+      axis.title = element_text(face = "bold"),
+      axis.text = element_text(color = "black"),
+      plot.title = element_text(face = "bold", hjust = 0.5),
+      plot.subtitle = element_text(hjust = 0.5),
+      legend.position = "right",
+      legend.title = element_text(face = "bold"),
+      strip.background = element_blank(),
+      strip.text = element_text(face = "bold")
+    )
+}
+```
+
+
+## Behavioural Preprocessing & Summary
+
+```{r}
+df <- raw_df %>%
+  group_by(subjID) %>%
+  mutate(
+    prev_choice = lag(choice),
+    prev_gain = lag(gain),
+    prev_loss = lag(loss),
+    stay = as.integer(choice == prev_choice),
+    switch = as.integer(choice != prev_choice)
+  ) %>%
+  ungroup()
+
+choice_dist <- df %>%
+  count(subjID, choice, name = "n") %>%
+  group_by(subjID) %>%
+  mutate(prop = n / sum(n)) %>%
+  ungroup()
+
+choice_summary <- choice_dist %>%
+  group_by(choice) %>%
+  summarise(
+    mean_prop = mean(prop, na.rm = TRUE),
+    sd_prop   = sd(prop, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+switch_rate_subj <- df %>%
+  group_by(subjID) %>%
+  summarise(switch_rate = mean(switch, na.rm = TRUE), .groups = "drop")
+
+win_stay_subj <- df %>%
+  filter(prev_gain == 1) %>%
+  group_by(subjID) %>%
+  summarise(win_stay = mean(stay, na.rm = TRUE), .groups = "drop")
+
+lose_shift_subj <- df %>%
+  filter(prev_loss == -1) %>%
+  group_by(subjID) %>%
+  summarise(lose_shift = mean(switch, na.rm = TRUE), .groups = "drop")
+
+switch_after_reward <- df %>%
+  filter(prev_gain == 1) %>%
+  group_by(subjID) %>%
+  summarise(switch_after_reward = mean(switch, na.rm = TRUE), .groups = "drop")
+
+switch_after_punishment <- df %>%
+  filter(prev_loss == -1) %>%
+  group_by(subjID) %>%
+  summarise(switch_after_punishment = mean(switch, na.rm = TRUE), .groups = "drop")
+
+neutral_stay_subj <- df %>%
+  filter(prev_gain == 0, prev_loss == 0) %>%
+  group_by(subjID) %>%
+  summarise(neutral_stay = mean(stay, na.rm = TRUE), .groups = "drop")
+
+stay_by_outcome <- df %>%
+  mutate(
+    outcome_type = case_when(
+      prev_gain == 1 ~ "Win",
+      prev_loss == -1 ~ "Loss",
+      prev_gain == 0 & prev_loss == 0 ~ "Neutral",
+      TRUE ~ NA_character_
+    )
+  ) %>%
+  filter(!is.na(outcome_type)) %>%
+  group_by(subjID, outcome_type) %>%
+  summarise(stay_rate = mean(stay, na.rm = TRUE), .groups = "drop")
+
+stay_summary <- stay_by_outcome %>%
+  group_by(outcome_type) %>%
+  summarise(
+    mean_stay = mean(stay_rate, na.rm = TRUE),
+    sd_stay   = sd(stay_rate, na.rm = TRUE),
+    n         = n(),
+    .groups = "drop"
+  )
+
+behaviour_summary <- tibble(
+  measure = c(
+    "Reward rate",
+    "Punishment rate",
+    "Switch rate",
+    "Win-stay",
+    "Lose-shift",
+    "Switch after reward",
+    "Switch after punishment",
+    "Neutral stay"
+  ),
+  mean = c(
+    mean(df$gain == 1, na.rm = TRUE),
+    mean(df$loss == -1, na.rm = TRUE),
+    mean(switch_rate_subj$switch_rate, na.rm = TRUE),
+    mean(win_stay_subj$win_stay, na.rm = TRUE),
+    mean(lose_shift_subj$lose_shift, na.rm = TRUE),
+    mean(switch_after_reward$switch_after_reward, na.rm = TRUE),
+    mean(switch_after_punishment$switch_after_punishment, na.rm = TRUE),
+    mean(neutral_stay_subj$neutral_stay, na.rm = TRUE)
+  ),
+  sd = c(
+    sd(df$gain == 1, na.rm = TRUE),
+    sd(df$loss == -1, na.rm = TRUE),
+    sd(switch_rate_subj$switch_rate, na.rm = TRUE),
+    sd(win_stay_subj$win_stay, na.rm = TRUE),
+    sd(lose_shift_subj$lose_shift, na.rm = TRUE),
+    sd(switch_after_reward$switch_after_reward, na.rm = TRUE),
+    sd(switch_after_punishment$switch_after_punishment, na.rm = TRUE),
+    sd(neutral_stay_subj$neutral_stay, na.rm = TRUE)
+  )
+)
+
+persev_test <- t.test(neutral_stay_subj$neutral_stay, mu = 0.25)
+
+choice_summary
+behaviour_summary
+stay_summary
+persev_test
+```
+
+## Agnostic analyses plots
+
+```{r}
+behav_long <- bind_rows(
+  switch_rate_subj %>% transmute(subjID, measure = "Switch rate", value = switch_rate),
+  win_stay_subj %>% transmute(subjID, measure = "Win-stay", value = win_stay),
+  lose_shift_subj %>% transmute(subjID, measure = "Lose-shift", value = lose_shift),
+  neutral_stay_subj %>% transmute(subjID, measure = "Neutral stay", value = neutral_stay)
+)
+
+p_behav <- ggplot(behav_long, aes(x = measure, y = value)) +
+  geom_violin(fill = "grey85", color = "grey40", alpha = 0.9) +
+  geom_jitter(width = 0.08, alpha = 0.45, size = 1.8, color = "black") +
+  stat_summary(fun = mean, geom = "point", size = 3, shape = 21, fill = "red", color = "black") +
+  stat_summary(fun.data = mean_cl_normal, geom = "errorbar", width = 0.22, color = "black") +
+  scale_y_continuous(limits = c(0, 1), labels = label_number(accuracy = 0.01)) +
+  labs(x = NULL, y = "Proportion", title = "Behavioural summary measures") +
+  theme_report()
+
+p_behav
+ggsave("figure_behavioural_summary.png", p_behav, width = 7, height = 4.8, dpi = 600)
+```
+
+## Fit Model 1 — bandit4arm_4par
+
+```{r}
+dataFile <- "bandit_data.txt"
+
+if (file.exists("bandit4arm_4par_fit.rds")) {
+  bandit4Fit <- readRDS("bandit4arm_4par_fit.rds")
+  
+} else {
+  bandit4Fit <- bandit4arm_4par(
+    data    = dataFile,
+    nchain  = 4, ncore = 4,
+    niter   = 2000, nwarmup = 1000,
+    nthin   = 1, init = "random"
+  )                                          
+  saveRDS(bandit4Fit, "bandit4arm_4par_fit.rds")
+}                                            
+```
+
+
+## Fit Model 2 — bandit4arm_singleA_lapse
+
+```{r}
+if (file.exists("bandit4arm_singleA_lapse_fit.rds")) {
+  bandit_singleAFit <- readRDS("bandit4arm_singleA_lapse_fit.rds")
+} else {
+  bandit_singleAFit <- bandit4arm_singleA_lapse(
+    data    = dataFile,
+    nchain  = 4, ncore = 4,
+    niter   = 2000, nwarmup = 1000,
+    nthin   = 1, init = "random"
+  )
+  saveRDS(bandit_singleAFit, "bandit4arm_singleA_lapse_fit.rds")
+}
+```
+
+
+## Fit Model 3 — bandit4arm_lapse
+
+```{r}
+if (file.exists("bandit4arm_lapse_fit.rds")) {
+  bandit4LFit <- readRDS("bandit4arm_lapse_fit.rds")
+} else {
+  bandit4LFit <- bandit4arm_lapse(
+    data    = dataFile,
+    nchain  = 4, ncore = 4,
+    niter   = 2000, nwarmup = 1000,
+    nthin   = 1, init = "random"
+  )                                          
+  saveRDS(bandit4LFit, "bandit4arm_lapse_fit.rds")
+}                                            
+```
+
+
+## Fit Model 4 — bandit4arm_2par_lapse
+
+```{r}
+
+if (file.exists("bandit4arm_2par_lapse_fit.rds")) {
+  bandit_2parFit <- readRDS("bandit4arm_2par_lapse_fit.rds")
+} else {
+  bandit_2parFit <- bandit4arm_2par_lapse(
+    data = dataFile, nchain = 4, ncore = 4,
+    niter = 2000, nwarmup = 1000, nthin = 1, init = "random"
+  )
+  saveRDS(bandit_2parFit, "bandit4arm_2par_lapse_fit.rds")
+}
+```
+
+
+## Fit Model 5 — bandit4arm_lapse_decay
+
+```{r}
+if (file.exists("bandit_lapse_decay_fit.rds")) {
+  bandit_decayFit <- readRDS("bandit_lapse_decay_fit.rds")
+} else {
+  bandit_decayFit <- bandit4arm_lapse_decay(
+    data    = dataFile,
+    nchain  = 4, ncore = 4,
+    niter   = 2000, nwarmup = 1000,
+    nthin   = 1, init = "random"
+  )                                          
+  saveRDS(bandit_decayFit, "bandit_lapse_decay_fit.rds")
+}                                            
+```
+
+## Model Comparison step (LOO-CV)
+
+```{r}
+
+
+printFit(bandit4Fit, bandit4LFit, bandit_decayFit, bandit_singleAFit, bandit_2parFit)
+
+
+log_lik_4par    <- extract_log_lik(bandit4Fit$fit,        merge_chains = FALSE)
+log_lik_lapse   <- extract_log_lik(bandit4LFit$fit,       merge_chains = FALSE)
+log_lik_decay   <- extract_log_lik(bandit_decayFit$fit,   merge_chains = FALSE)
+log_lik_singleA <- extract_log_lik(bandit_singleAFit$fit, merge_chains = FALSE)
+log_lik_2par    <- extract_log_lik(bandit_2parFit$fit,    merge_chains = FALSE)
+
+
+loo_4par    <- loo(log_lik_4par,    r_eff = relative_eff(exp(log_lik_4par)))
+loo_lapse   <- loo(log_lik_lapse,   r_eff = relative_eff(exp(log_lik_lapse)))
+loo_decay   <- loo(log_lik_decay,   r_eff = relative_eff(exp(log_lik_decay)))
+loo_singleA <- loo(log_lik_singleA, r_eff = relative_eff(exp(log_lik_singleA)))
+loo_2par    <- loo(log_lik_2par,    r_eff = relative_eff(exp(log_lik_2par)))
+
+print(loo_4par); print(loo_lapse); print(loo_decay)
+print(loo_singleA); print(loo_2par)
+
+loo_compare(loo_lapse, loo_4par, loo_singleA, loo_decay, loo_2par)
+
+
+waic_4par    <- waic(log_lik_4par)
+waic_lapse   <- waic(log_lik_lapse)
+waic_decay   <- waic(log_lik_decay)
+waic_singleA <- waic(log_lik_singleA)
+waic_2par    <- waic(log_lik_2par)
+
+print(waic_4par); print(waic_lapse); print(waic_decay)
+print(waic_singleA); print(waic_2par)
+
+loo_compare(waic_lapse, waic_4par, waic_singleA, waic_decay, waic_2par)
+
+
+plot(loo_4par,    main = "Pareto-k: bandit4arm_4par")
+plot(loo_lapse,   main = "Pareto-k: bandit4arm_lapse")
+plot(loo_decay,   main = "Pareto-k: bandit4arm_lapse_decay")
+plot(loo_singleA, main = "Pareto-k: bandit4arm_singleA_lapse")
+plot(loo_2par,    main = "Pareto-k: bandit4arm_2par_lapse")
+```
+
+## Model Diagnostics (Winning Model bandit4arm_lapse )
+
+```{r}
+winFit <- bandit4LFit    
+print(winFit$fit, pars = c("mu_Arew", "mu_Apun", "mu_R", "mu_P", "mu_xi"))
+check_hmc_diagnostics(winFit$fit)
+plot(winFit, type = "trace")
+plot(winFit)
+```
+
+## Individual Parameter Estimates
+
+```{r}
+ind_params <- winFit$allIndPars
+write.csv(ind_params, "individual_parameters.csv", row.names = FALSE)
+
+ind_params %>%
+  summarise(across(where(is.numeric) & !starts_with("subjID"),
+                   list(mean = mean, sd = sd)))
+
+ind_params_long <- ind_params %>%
+  pivot_longer(-subjID, names_to = "parameter", values_to = "value")
+
+ggplot(ind_params_long, aes(x = parameter, y = value)) +
+  geom_violin(fill = "lightblue", alpha = 0.6) +
+  geom_jitter(width = 0.1, alpha = 0.5, size = 1.5) +
+  stat_summary(fun = mean, geom = "point", shape = 18, size = 4, colour = "red") +
+  theme_report() +
+  labs(title = "Individual Parameter Estimates",
+       x = "Parameter", y = "Posterior Mean")
+
+param_cor <- cor(ind_params[, c("Arew", "Apun", "R", "P", "xi")])
+round(param_cor, 2)
+
+corrplot(param_cor,
+         method = "color", type = "upper",
+         addCoef.col = "black", tl.col = "black",
+         title = "Parameter Correlation Matrix",
+         mar = c(0, 0, 1, 0))
+```
+
+## Simulation Run
+
+```{r}
+set.seed(1234)
+nTrials  <- 330
+nArms    <- 4
+orig_data <- raw_df
+
+
+reconstruct_schedules <- function(p_data, nTrials, nArms) {
+  gain_mat <- matrix(0, nTrials, nArms)
+  loss_mat <- matrix(0, nTrials, nArms)
+  for (arm in 1:nArms) {
+    arm_idx <- which(p_data$choice == arm)
+    if (length(arm_idx) >= 2) {
+      g <- approx(arm_idx, p_data$gain[arm_idx], xout = 1:nTrials,
+                  method = "constant", rule = 2)$y
+      l <- approx(arm_idx, p_data$loss[arm_idx], xout = 1:nTrials,
+                  method = "constant", rule = 2)$y
+      gain_mat[, arm] <- replace(g, is.na(g), 0)
+      loss_mat[, arm] <- replace(l, is.na(l), 0)
+    } else if (length(arm_idx) == 1) {
+      gain_mat[, arm] <- p_data$gain[arm_idx]
+      loss_mat[, arm] <- p_data$loss[arm_idx]
+    }
+    
+  }                                         
+  return(list(gain = gain_mat, loss = loss_mat))
+}                                            
+
+
+simulateParticipant_v2 <- function(params, full_gain, full_loss) {
+  Arew <- params["Arew"]; Apun <- params["Apun"]
+R    <- params["R"];    P    <- params["P"];   xi <- params["xi"]
+if (any(is.na(c(Arew, Apun, R, P, xi))))
+    return(sample(1:nArms, nTrials, replace = TRUE))
+  R <- min(R, 20); P <- min(P, 20)
+
+  V_rew   <- rep(0, nArms)
+  V_pun   <- rep(0, nArms)
+  choices <- numeric(nTrials)
+
+  for (t in 1:nTrials) {
+    V_total <- R * V_rew + P * V_pun
+    exp_V   <- exp(V_total - max(V_total))
+    probs   <- exp_V / sum(exp_V)
+    probs   <- (1 - xi) * probs + xi / nArms
+    if (any(!is.finite(probs)) || any(probs < 0)) probs <- rep(1/nArms, nArms)
+    probs   <- probs / sum(probs)
+
+    choices[t] <- sample(1:nArms, 1, prob = probs)
+    ch <- choices[t]
+
+    if (!is.na(full_gain[t, ch]))
+      V_rew[ch] <- V_rew[ch] + Arew * (full_gain[t, ch] - V_rew[ch])
+    if (!is.na(full_loss[t, ch]))
+      V_pun[ch] <- V_pun[ch] + Apun * (full_loss[t, ch] - V_pun[ch])
+  }                                          
+
+  return(choices)
+}                                            
+
+
+sim_rows <- list()
+for (id in unique(orig_data$subjID)) {
+  p_data <- orig_data %>% filter(subjID == id)
+  params <- as.numeric(ind_params[ind_params$subjID == id,
+                                 c("Arew", "Apun", "R", "P", "xi")])
+names(params) <- c("Arew", "Apun", "R", "P", "xi")
+
+  sched       <- reconstruct_schedules(p_data, nTrials, nArms)
+  sim_choices <- simulateParticipant_v2(params, sched$gain, sched$loss)
+
+  sim_rows[[as.character(id)]] <- data.frame(
+    subjID = id,
+    gain   = p_data$gain,
+    loss   = p_data$loss,
+    choice = sim_choices
+  )                                   
+}                                            
+
+sim_df <- bind_rows(sim_rows)
+write.table(sim_df, "simulated_data_v2.txt",
+            sep = "\t", row.names = FALSE, quote = FALSE)
+```
+
+## Posterior Predictive Check (Switch Rate)
+
+```{r}
+compute_switch_rate <- function(dat) {
+  dat %>%
+    group_by(subjID) %>%
+    mutate(switch = as.integer(choice != lag(choice))) %>%
+    summarise(switch_rate = mean(switch, na.rm = TRUE))
+}                                            
+
+real_switch <- compute_switch_rate(orig_data)
+sim_switch  <- compute_switch_rate(sim_df)
+
+ppc_cor <- cor.test(real_switch$switch_rate, sim_switch$switch_rate)
+print(ppc_cor)
+
+
+```
+
+```{r}
+ppc_switch_df <- tibble(
+  real = real_switch$switch_rate,
+  sim = sim_switch$switch_rate
+)
+
+p_ppc_switch <- ggplot(ppc_switch_df, aes(x = real, y = sim)) +
+  geom_point(size = 2.4, alpha = 0.7, color = "steelblue") +
+  geom_smooth(method = "lm", se = FALSE, color = "grey40", linewidth = 0.8) +
+  geom_abline(intercept = 0, slope = 1, linetype = "dashed", color = "red") +
+  labs(
+    x = "Observed switch rate",
+    y = "Simulated switch rate",
+    title = "Posterior predictive check: switch rate"
+  ) +
+  theme_report()
+
+p_ppc_switch
+ggsave("figure_ppc_switch.png", p_ppc_switch, width = 5.8, height = 4.8, dpi = 600)
+```
+
+```{r ppc-extended}
+compute_win_stay <- function(dat) {
+  dat %>%
+    group_by(subjID) %>%
+    mutate(prev_gain = lag(gain), prev_choice = lag(choice), stay = as.integer(choice == prev_choice)) %>%
+    filter(prev_gain == 1) %>%
+    summarise(win_stay = mean(stay, na.rm = TRUE), .groups = "drop")
+}
+
+compute_lose_shift <- function(dat) {
+  dat %>%
+    group_by(subjID) %>%
+    mutate(prev_loss = lag(loss), prev_choice = lag(choice), switch = as.integer(choice != prev_choice)) %>%
+    filter(prev_loss == -1) %>%
+    summarise(lose_shift = mean(switch, na.rm = TRUE), .groups = "drop")
+}
+
+real_ws <- compute_win_stay(orig_data)
+sim_ws  <- compute_win_stay(sim_df)
+
+real_ls <- compute_lose_shift(orig_data)
+sim_ls  <- compute_lose_shift(sim_df)
+
+ws_cor <- cor.test(real_ws$win_stay, sim_ws$win_stay)
+ls_cor <- cor.test(real_ls$lose_shift, sim_ls$lose_shift)
+
+print(ws_cor)
+print(ls_cor)
+
+p_ws <- ggplot(data.frame(real = real_ws$win_stay, sim = sim_ws$win_stay),
+               aes(x = real, y = sim)) +
+  geom_point(size = 2.4, alpha = 0.7, color = "steelblue") +
+  geom_smooth(method = "lm", se = FALSE, color = "grey40", linewidth = 0.8) +
+  geom_abline(linetype = "dashed", color = "red") +
+  labs(x = "Observed win-stay", y = "Simulated win-stay",
+       title = sprintf("Win-stay: r = %.2f, p = %.3f",
+                       ws_cor$estimate, ws_cor$p.value)) +
+  theme_report()
+
+p_ls <- ggplot(data.frame(real = real_ls$lose_shift, sim = sim_ls$lose_shift),
+               aes(x = real, y = sim)) +
+  geom_point(size = 2.4, alpha = 0.7, color = "steelblue") +
+  geom_smooth(method = "lm", se = FALSE, color = "grey40", linewidth = 0.8) +
+  geom_abline(linetype = "dashed", color = "red") +
+  labs(x = "Observed lose-shift", y = "Simulated lose-shift",
+       title = sprintf("Lose-shift: r = %.2f, p = %.3f",
+                       ls_cor$estimate, ls_cor$p.value)) +
+  theme_report()
+
+p_ppc_all <- p_ppc_switch | p_ws | p_ls
+ggsave("figure_ppc_combined.png", p_ppc_all, width = 14, height = 4.8, dpi = 600)
+```
+
+
+## Refitting Model on Simulated Data
+
+```{r}
+if (file.exists("simulated_fit_v2.rds")) {
+  simFit_v2 <- readRDS("simulated_fit_v2.rds")
+} else {
+  simFit_v2 <- bandit4arm_lapse(
+  data    = "simulated_data_v2.txt",
+  nchain  = 4, ncore = 4,
+  niter   = 2000, nwarmup = 1000,
+  nthin   = 1, init = "random"
+)                                         
+  saveRDS(simFit_v2, "simulated_fit_v2.rds")
+}                                            
+```
+
+## Parameter Recovery
+
+```{r}
+sim_params <- simFit_v2$allIndPars
+merged <- merge(ind_params, sim_params,
+                by = "subjID", suffixes = c("_real", "_sim"))
+
+recovery_long <- bind_rows(lapply(c("Arew", "Apun", "R", "P", "xi"), function(param) {
+  r_test <- cor.test(merged[[paste0(param, "_real")]], merged[[paste0(param, "_sim")]])
+  data.frame(
+    parameter = sprintf("%s\nr = %.2f, p = %.3f", param,
+                        r_test$estimate, r_test$p.value),
+    real  = merged[[paste0(param, "_real")]],
+    recovered = merged[[paste0(param, "_sim")]]
+  )
+}))
+
+p_recovery <- ggplot(recovery_long, aes(x = real, y = recovered)) +
+  geom_point(size = 2, alpha = 0.7, color = "steelblue") +
+  geom_smooth(method = "lm", se = FALSE, color = "grey40", linewidth = 0.7) +
+  geom_abline(linetype = "dashed", color = "red") +
+  facet_wrap(~ parameter, scales = "free", ncol = 3) +
+  labs(x = "True parameter", y = "Recovered parameter") +
+  theme_report()
+
+p_recovery
+ggsave("figure_recovery.png", p_recovery, width = 10, height = 6.5, dpi = 600)
+
+
+
+```
+
+
+
+```{r}
+
+param_df <- ind_params %>%
+  select(subjID, Arew, Apun, R, P, xi)
+
+cor_mat <- cor(param_df[, -1], use = "pairwise.complete.obs")
+
+print(round(cor_mat, 3))
+corrplot(cor_mat, method = "color", type = "upper", tl.col = "black")
+```

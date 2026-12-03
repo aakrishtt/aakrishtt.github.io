@@ -104,3 +104,24 @@
 @media(max-width:799px){.uniform-index .entry{grid-template-columns:100px minmax(0,1fr);gap:18px}.protocol-layout{grid-template-columns:1fr;gap:20px}.protocol-nav{position:static;flex-direction:row;flex-wrap:wrap}.destination{padding:14px;grid-template-columns:1fr 22px}.destination h2{font-size:20px}}
 @media(max-width:560px){.uniform-index .entry{grid-template-columns:1fr;gap:8px}.uniform-index .entry h3,.uniform-index .publication h3{font-size:20px}.destination{min-height:135px;padding:12px;grid-template-columns:1fr 18px;gap:6px}.destination h2{font-size:18px}.tile-arrow{font-size:19px}.tile-icon{width:21px;height:21px}.language-list{gap:12px 20px}.language-flag{width:24px;height:16px}}
 @media(prefers-reduced-motion:reduce){.destination{transition:none}}
+
+/* Icon-first cards; study readers and source code. */
+.destination .tile-top{justify-content:flex-start;min-height:32px}
+.destination .tile-icon{width:30px;height:30px;flex:none}
+.destination.action-tile .tile-icon{color:var(--accent)}
+.reader-heading h1{font-size:clamp(35px,4.8vw,57px);line-height:1.08;letter-spacing:-.045em}
+.reader-heading .section-kicker{margin-top:14px}
+.protocol-text .source-page{padding-top:12px;border-top:1px solid var(--line);margin-top:24px}
+.protocol-text .source-page-label{font-size:12px;color:var(--accent);font-weight:600;margin:0 0 14px}
+.protocol-text .source-caption{font-size:13px;color:#444;font-style:italic}
+.source-table,.code-chunk pre{white-space:pre;overflow-x:auto;max-width:100%;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;background:#f6f6f5;border:1px solid #ddd;padding:15px;margin:12px 0 18px}
+.reader-table{width:100%;border-collapse:collapse;margin:15px 0 24px;font-size:13px;text-align:left}
+.reader-table caption{text-align:left;font-size:13px;margin-bottom:9px}
+.reader-table td,.reader-table th{border-bottom:1px solid #ddd;padding:9px 7px;overflow-wrap:anywhere}
+.reader-table td{text-align:right;font-variant-numeric:tabular-nums}
+.reader-table th{font-weight:600}
+.code-chunk{border-bottom:1px solid var(--line);padding:8px 0}
+.code-chunk summary{cursor:pointer;padding:5px 0}
+.code-chunk code{font:inherit}
+#analysis-code,#report-text,#article-text{scroll-margin-top:22px}
+@media(max-width:560px){.destination .tile-icon{width:25px;height:25px}.reader-table{font-size:12px}}

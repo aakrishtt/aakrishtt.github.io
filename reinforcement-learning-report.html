@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Reinforcement learning in a four-armed bandit task | Aakrisht Anil Kalia"><link rel="canonical" href="https://aakrishtt.github.io/reinforcement-learning-report.html"><title>Reinforcement learning in a four-armed bandit task | Aakrisht Anil Kalia</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="portfolio.css?v=19"><script src="script.js?v=3" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="wrap header portfolio-header"><a class="wordmark" href="./" aria-label="Home">Aakrisht Anil Kalia<span>.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="journey.html">Journey</a></nav></header><main id="main" class="wrap"><header class="page-heading protocol-heading reader-heading"><a class="back-link" href="research.html#reinforcement-learning">← Research</a><div class="section-kicker">Computational cognitive modelling · UCL · 2026</div><h1>Reinforcement learning in a four-armed bandit task</h1><p>Aakrisht Anil Kalia · Hierarchical Bayesian modelling</p><div class="resource-links"><a class="primary-action" href="#report-text">Read report ↓</a><a href="#analysis-code">View analysis code ↓</a></div></header><div class="protocol-layout"><nav class="protocol-nav" aria-label="Reading contents"><a href="#findings">Selected findings</a><a href="#report-text">Report text</a><a href="#analysis-code">Analysis code</a></nav><article class="protocol-text"><section id="findings"><h2>Selected findings</h2><p>Reported analysis: 30 participants, 330 trials each and five candidate hierarchical Bayesian models. The lapse model had the lowest reported LOOIC; high Pareto-k values limit confidence in this ranking.</p><table class="reader-table"><caption>Reported model comparison (report p. 6; lower LOOIC is better)</caption><thead><tr><th scope="col">Model</th><th scope="col">LOOIC</th></tr></thead><tbody><tr><th scope="row">bandit4arm_4par</th><td>24739.95</td></tr><tr><th scope="row">bandit4arm_lapse</th><td>24717.75</td></tr><tr><th scope="row">bandit4arm_lapse_decay</th><td>24772.92</td></tr><tr><th scope="row">bandit4arm_singleA_lapse</th><td>24761.66</td></tr><tr><th scope="row">bandit4arm_2par_lapse</th><td>25264.50</td></tr></tbody></table></section><section id="report-text"><h2>Report text</h2><p class="protocol-note">Text edition of the submitted coursework. The cover page and candidate number are omitted. Original figures and image-based tables are not reproduced in this edition; selected numerical findings are shown above. PDF text extraction may affect mathematical symbols and layout. This is coursework, not a peer-reviewed article.</p><section class="source-page" id="source-page-2"><h3 class="source-page-label">Original report · p. 2</h3><h3>Introduction</h3>
+<p>Reinforcement learning models have become central in offering principled accounts of how organisms update action values from experience and translate those values into intentional choices (Daw et al., 2011; Sutton &amp; Barto, 2005). Beyond their theoretical utility, these models provide individually meaningful parameters such as learning rates, sensitivity weights that capture latent cognitive processes inaccessible to behavioural accounts alone(Wilson &amp; Collins, 2019). This parameterisation is extensively employed in psychiatry, where concepts such as disruptions to reward and punishment learning can give insights into decision making in disorders including depression, anxiety, and addiction (Huys et al., 2016).</p>
+<p>The 4-armed bandit task offers an ecologically valid test of these processes by simultaneously presenting gain and loss feedback, allowing dissociation of reward and punishment learning within a single paradigm. Theoretical accounts predict that healthy learners will exhibit some asymmetry between reward and punishment sensitivity which reflects the well-documented loss aversion documented in prospect theory and reinforced by neurobiological evidence for distinct dopaminergic and serotonergic valuation pathways (Pessiglione et al., 2006; Tversky &amp; Kahneman, 1992). Additionally, lapse rates—representing random, value-independent choices—are necessary to capture perseverative behaviour observed even when outcomes provide no clear directional signal. This analysis aims to address three questions: First, do model-free descriptives reveal learning asymmetries and perseveration? Second, which reinforcement learning model best captures these patterns? And third, does the winning model generate realistic behaviour and recover true parameters? The analysis included five hBayesDM models spanning learning rate separation, value weighting, and lapse/decay mechanisms, and were compared using LOO-CV, with posterior predictive checks (PPCs) and parameter recovery for validation.</p>
+<h3>Methods</h3>
+<h3>Task &amp; Data</h3>
+<p>Thirty participants completed a 4-armed bandit task with 330 trials each, yielding 9,900 observations in total. On each trial, a single arm was selected and deterministic feedback was received in two independent channels (gain ∈ {0, 1} and loss ∈ {-1, 0}) such that a given trial could yield a net reward, punishment, or neutral outcome. The data were loaded and pre- processed in R; within-subject lagged variables were derived to compute trial-by-trial switching and staying behaviour conditional on prior outcomes. The key behavioural metrics</p></section>
+<section class="source-page" id="source-page-3"><h3 class="source-page-label">Original report · p. 3</h3><p>computed were: switch rate (choice ≠ lagged choice), win-stay (stay given prior gain = 1), lose-shift (switch given prior loss = -1), and neutral stay (stay given prior gain = 0 and loss = 0). These metrics were computed per participant and then aggregated to characterise group- level patterns.</p>
+<h3>Computational Models</h3>
+<p>Five hierarchical Bayesian RL models (Ahn et al., 2017) were fit to individual trial-by-trial data. All models implement a Rescorla-Wagner update rule over four arm values, with choice governed by a softmax function. The models varied in their parameterisation which allowed the stratification of fit measures to assess the correct set of behavioural assumptions for the data.</p>
+<p>Bandit4arm_4par implements separate reward and punishment learning rates (Arew, Apun) and separate reward and punishment sensitivity weights (R, P), which allows the model to dissociate reward and punishment value learning independently. Bandit4arm_lapse extends this with a lapse parameter (xi) that mixes value-based softmax choices with uniform random selection, capturing perseverative or exploratory behaviour unrelated to action values. Bandit4arm_lapse_decay adds a temporal decay term to value representations which decays the Q-values of unchosen arms toward a baseline across trials, gradually reducing their estimated value in the absence of direct feedback. Bandit4arm_singleA_lapse constrains learning to a single rate shared across reward and punishment, with separate sensitivity weights and lapse. Bandit4arm_2par_lapse further collapses sensitivity weights into a single shared parameter alongside lapse, providing the most constrained account. The latter two models were added to determine whether participants' behaviour could be adequately described by a more constrained parameterisation.</p>
+<p>All models were fit via Stan's No-U-Turn Sampler (NUTS) MCMC with 4 chains, 2000 iterations, and 1000 warmup samples per chain. Convergence was assessed via Gelman- Rubin diagnostics (Rhat ≤ 1.01) and effective sample sizes (n_eff &gt; 700 across all group- level parameters). No divergent transitions were observed.</p>
+<h3>Validation</h3>
+<p>Models were compared using leave-one-out cross-validation (LOO-CV) along with the widely applicable information criterion (WAIC) as a secondary check. LOO-CV estimates expected log predictive density for held-out observations; lower LOOIC indicates better predictive accuracy. Pareto-k diagnostics indexed the reliability of individual LOO estimates, where values exceeding 0.7 indicate influential observations that may bias LOO. Model weights, reflecting posterior probabilities of each model given the data, were also computed. Posterior predictive checks (PPCs) assessed model validity by comparing observed group- level behavioural metrics (switch rate, win-stay, lose-shift) against distributions simulated from individual posterior draws. Agreement was indexed by Pearson correlation and the</p></section>
+<section class="source-page" id="source-page-4"><h3 class="source-page-label">Original report · p. 4</h3><p>parameter recovery was assessed by fitting the winning model to data simulated from known generating parameters, then correlating recovered with true values.</p>
+<h3>Results</h3>
+<h3>Behavioural Results</h3>
+<p>The pattern of switching behaviour across outcome types provides clear model-free evidence that participants' choices were not governed by a single, symmetric learning mechanism. The strongest evidence for this asymmetry was between win-stay rate (M = 0.594, SD = 0.105, reflecting moderate cross-subject variability) and lose-shift rate (M = 0.878, SD = 0.044, a markedly consistent pattern across subjects) conditions where participants were substantially more likely to leave a previously punished arm than to remain on a previously rewarded arm. This dissociation (~28% point gap) implies that punishment exerts a stronger choice reallocation effect than the reward condition, which is consistent with the motivational asymmetry predicted by loss aversion accounts (Yechiam &amp; Hochman, 2013). This asymmetry cannot be attributed solely to the base rates of outcomes: reward occurred on approximately 38.9% of trials and punishment on 22.9% trials, meaning reward feedback was more frequent yet produced weaker behavioural commitment than the less frequent punishment signal. This reinforces the inference that participants weight punishments more heavily per event, rather than simply responding proportionately to outcome frequency.</p>
+<p>Perseveration under neutral outcomes further distinguishes the data from a pure reinforcement learning account. A one-sample t-test against chance (mean = 0.25) confirmed that neutral stay rate (M = 0.284, SD = 0.033) was significantly above chance: t(29) = 5.611, p &lt; 0.001, 95% CI [0.272, 0.297]. Under a purely value-driven reinforcement learning model, neutral trials carry no information and should not systematically bias subsequent choices. The presence of above-chance staying behaviour in the absence of any outcome signal indicates a perseverative tendency, a disposition to repeat recent choices independent of their outcomes which necessitates the inclusion of a lapse parameter in the computational model.</p></section>
+<section class="source-page" id="source-page-5"><h3 class="source-page-label">Original report · p. 5</h3><p class="source-caption">Figure 1 Model-Free Behavioural Summary Across Outcome Types.</p>
+<h3>Model Comparison</h3>
+<p>The model comparison results provided decisive evidence in favour of bandit4arm_lapse. This model achieved the lowest LOOIC (24717.8, SE = 236.7), with an expected log predictive density of -12358.9 (higher, i.e., less negative, values indicate better predictive accuracy) and an effective number of parameters (p_loo = 54.1, reflecting the model's complexity penalty). The ΔLOOIC to the nearest competitor, bandit4arm_4par, was +22.2 (SE = 5.3), corresponding to a standardised difference exceeding four standard errors. This is well beyond thresholds typically used to adjudicate between models (Vehtari et al., 2017). The model weight for bandit4arm_lapse was approximately 1.00, with all remaining weight concentrated on bandit4arm_4par. WAIC corroborated this ordering (lapse WAIC = 24698.3; 4par WAIC = 24721.2). These results have a clear structural interpretation: the addition of a lapse parameter to the base bandit4arm_4par model, that already captures asymmetric learning and value weighting, yielded a meaningful improvement in predictive accuracy. Because the two models differ only in the presence of xi, the superiority of bandit4arm_lapse directly implies that perseverative, value-independent choices are a real and substantial feature of this dataset, not a statistical artefact. Furthermore, the failure of bandit4arm_lapse_decay to improve upon bandit4arm_lapse (ΔLOOIC = +55.1) despite its additional decay parameter suggested that temporal decay of value representations was not warranted by the data, suggesting that participants' value estimates were sufficiently stable across 330 trials and that the decay term merely adds unproductive complexity. The decisive inferiority of bandit4arm_2par_lapse (ΔLOOIC = +346.7) demonstrates that collapsing reward and punishment sensitivity into a single parameter fundamentally mischaracterises the value conditions which drive choices, and is consistent with the behavioural evidence of asymmetric outcome weighting described above. Pareto-k diagnostics indicated that the winning model's LOO estimates were not entirely unproblematic: 60% of subjects had bad k values (0.7 &lt; k &lt; 1) and 13% had very bad k values (k &gt; 1), suggesting that a minority of participants exert disproportionate influence on the leave-one-out estimates. However, PSIS-</p></section>
+<section class="source-page" id="source-page-6"><h3 class="source-page-label">Original report · p. 6</h3><p>LOO is generally considered robust for the majority of observations, and the model ranking was consistent across both LOO and WAIC, supporting the stability of the conclusion.</p>
+<p class="source-caption">Table 1 Leave-One-Out Cross-Validation Model Comparison for Five Hierarchical Bayesian RL Models.</p>
+<pre class="source-table">Model                       LOOIC             LOOIC Weights
+           1            bandit4arm_4par                   24739.95             1.513021e-05
+           2            bandit4arm_lapse                24717.75 **            9.999849e-01
+           3       bandit4arm_lapse_decay                 24772.92             1.046159e-12
+           4      bandit4arm_singleA_lapse                24761.66             2.926691e-10
+           5        bandit4arm_2par_lapse                 25264.50            1.881331e-119</pre>
+<h3>Parameter Estimates</h3>
+<p>The group-level posterior distributions from bandit4arm_lapse characterise the latent cognitive architecture underlying behaviour. Reward learning was strong (Arew = 0.76, 95% highest density interval [HDI]: [0.70, 0.82]; both learning rates are bounded on a 0–1 scale, where values approaching 1 indicate near-complete updating from each outcome) indicating that participants updated arm values substantially in response to gains. In contrast, punishment learning was considerably weaker (Apun = 0.39, 95% HDI [0.31, 0.47]), with the entire credible interval falling below that of the reward learning rate and a posterior mean with nearly half the value. This dissociation of strong reward learning paired with weaker punishment learning rate implies that despite punishment-driven switching being behaviourally dominant, participants' internal value representations updated less from losses than from wins. This apparent contradiction with the model-agnostic results where punishment-driven switching dominated is resolved by the sensitivity weights. The high lose- shift rate, therefore, reflects not a large punishment learning rate, but a disproportionately large sensitivity weight for punishment (μ P = 4.92, 95% HDI [3.50, 6.73]) relative to reward (μ R = 2.84, 95% HDI [2.20, 3.68]). Punishment impacts choice not because values update faster, but because punished values are more heavily discounted in the softmax decision function. This mismatch between learning rates and sensitivity weights suggests a two-stage asymmetry. At the update stage, rewards are integrated more strongly and at the decision stage, punishments receive greater weight. This pattern is consistent with computational accounts of punishment avoidance in which aversive stimuli activate attentional and motivational systems that amplify their influence on action selection beyond the magnitude of value updating alone (Yechiam &amp; Hochman, 2013).</p></section>
+<section class="source-page" id="source-page-7"><h3 class="source-page-label">Original report · p. 7</h3><p class="source-caption">Figure 2 Group-Level Posterior Parameter Estimates from the Winning Model (bandit4arm_lapse).</p>
+<p>Lapse rates were substantial (μ xi = 0.34, 95% HDI [0.24, 0.42]), indicating that approximately one in three choices were value-independent. This is notably high and has two plausible interpretations. First, participants may have maintained uncertainty-driven exploration well beyond the early stages of learning or second (more likely) habitual perseveration or motor noise, which can explain the above-chance neutral stay rate. Furthermore, the repetition of recent choices even without positive reinforcement is consistent with the lapse mechanism and may partially account for the unusually high noise estimate. The high lapse rate, combined with strong negative correlations between xi and reward learning rate (r = -0.54) and between xi and R (r = -0.43), points to concerns regarding lapse and reward learning rates that can partially substitute for each other in accounting for sub-optimal switching behaviour, a known challenge in multi-parameter bandit models (Wilson &amp; Collins, 2019).</p></section>
+<section class="source-page" id="source-page-8"><h3 class="source-page-label">Original report · p. 8</h3><p class="source-caption">Figure 3 Posterior Parameter Correlation Matrix for the Winning Model (bandit4arm_lapse).</p>
+<p>MCMC convergence was excellent across all parameters (Rhat = 1.00–1.01, n_eff = 771– 2961), providing strong assurance that the posterior distributions faithfully represent the model's beliefs rather than sampling artefacts. The lower n_eff for μ R (771 samples) and μ P (1000 samples) relative to μ Arew (2961 samples) reflects their greater posterior curvature and interdependence; all values nonetheless exceed the recommended minimum of ~400 for reliable posterior summaries.</p>
+<p>Model Validation</p>
+<p>The PPCs (posterior predictive checks) revealed a mixed but interpretable pattern of model fit. Switch rate was adequately captured (r = 0.39, t(28) = 2.24, p = 0.033, 95% CI [0.04, 0.66]), indicating that the model reproduces meaningful individual differences in overall exploratory tendency. Win-stay showed better replication (r = 0.49, t(28) = 3.00, p = 0.006, 95% CI [0.16, 0.72]), suggesting that reward-guided staying behaviour is properly represented within the model's posterior. However, the model failed to capture lose-shift behaviour, showing a significant negative correlation between observed and simulated rates (r = -0.52, t(28) = -3.26, p = 0.003, 95% CI [-0.74, -0.20]). This type of inversion where participants who show the most punishment-driven switching in reality are simulated as showing the least poses a serious validity concern and warrants careful consideration. The most parsimonious explanation is that the xi–Apun–P parameter complex is not well- identified under the observed punishment density (22.9% trials). This suggests that when punishments are sparse, the posterior over Apun and P is wide and multimodal, and the model may generate simulations that systematically misrepresent which subjects are most punishment-sensitive. The high lapse rate (xi = 0.34) further compounds this by absorbing variance that should be explained by punishment-specific learning. Taken together, the PPC results imply that while the model captures the central tendency of reward learning and</p></section>
+<section class="source-page" id="source-page-9"><h3 class="source-page-label">Original report · p. 9</h3><p>exploratory behaviour, its account of individual differences in punishment avoidance is unreliable, which can have outlying impact on further between subject interpretations.</p>
+<p class="source-caption">Figure 4 Posterior Predictive Check: Observed Versus Model-Simulated Behavioural Metrics.</p>
+<p>Parameter recovery confirms this concern. Arew showed moderate recoverability (r = 0.52, p = 0.003), which, while imperfect, suggests that reward learning rate estimates carry meaningful signal. All other parameters showed poor or near-zero recovery (Apun: r = 0.05, p = 0.80; R: r = -0.25; P: r = 0.04; xi: r = 0.23), indicating that their posterior means should not be interpreted as reliable individual-difference measures. This does not invalidate the group-level parameter estimates, which benefit from hierarchical shrinkage and reflect the central tendency of the population, but it does constrain the degree to which individual parameter values can be meaningfully compared across participants.</p>
+<p class="source-caption">Figure 5 Parameter Recovery for the Winning Model (bandit4arm_lapse).</p></section>
+<section class="source-page" id="source-page-10"><h3 class="source-page-label">Original report · p. 10</h3><h3>Discussion</h3>
+<p>The model-agnostic and model-based results supports the cognitive mechanisms underlying performance on this 4-armed bandit task. At the behavioural level, participants showed a robust dissociation between punishment avoidance (lose-shift = 0.878) and reward-driven staying (win-stay = 0.594), alongside statistically significant perseveration under uninformative neutral outcomes. At the computational level, these patterns were best captured by the lapse model (which combined asymmetric learning rates, separate sensitivity weights, and a lapse term) and the model comparison evidence for this analysis was decisive (with a posterior probability approaching 1.00) yet the parameter estimates provide a noisy yet coherent mechanistic interpretation of the behavioural asymmetry. Participants did not learn faster from punishment than from reward, rather they learned more slowly from punishment (Apun = 0.39 vs Arew = 0.76), but weighted the resulting value differences more heavily in their choice function (P = 4.92 vs R = 2.84). This pattern of slower update and stronger decision weight mirrors the asymmetric risk sensitivity described in prospect theory. It also aligns with neuroimaging evidence that punishment signals in the ventral striatum and amygdala amplify action suppression beyond the magnitude predicted by symmetric value- based accounts (Pessiglione et al., 2006). The high lapse rate (xi = 0.34) deserves particular attention. A lapse rate of one in three choices is not trivially explained by model agnostic exploration: across 330 trials, extensive exploration would be expected to diminish substantially as arm values become well-estimated. The persistence of high xi across the full experiment suggests either genuine uncertainty maintenance, perhaps driven by the deterministic yet complex feedback structure—or habitual perseveration operating alongside value-based choice. The neutral stay result (M = 0.284 &gt; 0.25 chance) is consistent that even when feedback provides no information about which arm is better, participants show a mild tendency to repeat their previous choice, giving more value to the choice history, independent of outcome which partially explains their behaviour. This is a symptom of habit-like or model-free inflexibility rather than pure expected value optimisation. The PPC and recovery failures for punishment-related parameters carry implications beyond this dataset. They highlight a general challenge in multi-parameter bandit models under sparse outcome schedules: when punishment occurs on fewer than one in four trials, the posterior over punishment learning rate and sensitivity weight becomes poorly constrained, and these parameters trade off strongly against the lapse rate (Arew-xi correlation = -0.54; P-xi = - 0.45). This limits the clinical utility of individual Apun and P estimates as biomarkers, a concern that has been raised more broadly in computational psychiatry regarding the reliability of RL parameters under typical experimental designs (Karvelis et al., 2023). The strong group-level posteriors remain valid estimates of population-average tendencies, but they should not be generalised to claims about individual learning styles without appropriate caution.</p></section>
+<section class="source-page" id="source-page-11"><h3 class="source-page-label">Original report · p. 11</h3><p>Several limitations constrain the scope of these conclusions. The sample size of N = 30 restricts the power of the hierarchical model to estimate inter-individual variability precisely, and may inflate individual parameter uncertainty through insufficient shrinkage. The punishment density of 22.9% is below the level at which Apun and P are reliably identified; a more balanced feedback schedule (e.g., 40% each for reward and punishment) would substantially improve parameter identifiability. The task does not capture trial-wise covariates such as reaction times, which could disambiguate value-based from habitual choice contributions to the lapse term. Future work would benefit from larger samples, richer feedback schedules, and the inclusion of model extensions that separate exploratory lapse from perseverative lapse as mechanistically distinct processes (Shteingart &amp; Loewenstein, 2014). Despite these limitations, the overall model-based analysis supports a mechanistically specific conclusion: learning in this 4-armed bandit task reflects an asymmetric value system in which reward and punishment are not symmetric complements but functionally distinct signals (integrated at different rates and weighted differently at the point of choice) superimposed on a substantial background of value-independent perseveration. This architecture provides a quantitatively precise account of healthy decision-making that may serve as a normative baseline against which clinical disruptions to reward and punishment processing can be compared.</p></section>
+<section class="source-page" id="source-page-12"><h3 class="source-page-label">Original report · p. 12</h3><p>References Ahn, W.-Y., Haines, N., &amp; Zhang, L. (2017). Revealing Neurocomputational Mechanisms of Reinforcement Learning and Decision-Making With the hBayesDM Package. Computational Psychiatry, 1(0), 24. https://doi.org/10.1162/cpsy_a_00002</p>
+<p>Daw, N. D., Gershman, S. J., Seymour, B., Dayan, P., &amp; Dolan, R. J. (2011). Model-based influences on humans’ choices and striatal prediction errors. Neuron, 69, 1204–1215. https://doi.org/10.1016/j.neuron.2011.02.027</p>
+<p>Huys, Q. J. M., Maia, T. V., &amp; Frank, M. J. (2016). Computational psychiatry as a bridge from neuroscience to clinical applications. In Nature Neuroscience (Vol. 19, pp. 404– 413). Nature Publishing Group. https://doi.org/10.1038/nn.4238</p>
+<p>Karvelis, P., Paulus, M. P., &amp; Diaconescu, A. O. (2023). Individual differences in computational psychiatry: A review of current challenges. In Neuroscience and Biobehavioral Reviews (Vol. 148). Elsevier Ltd. https://doi.org/10.1016/j.neubiorev.2023.105137 Pessiglione, M., Seymour, B., Flandin, G., Dolan, R. J., &amp; Frith, C. D. (2006). Dopamine- dependent prediction errors underpin reward-seeking behaviour in humans. Nature, 442, 1042–1045. https://doi.org/10.1038/nature05051</p>
+<p>Shteingart, H., &amp; Loewenstein, Y. (2014). Reinforcement learning and human behavior. In Current Opinion in Neurobiology (Vol. 25, pp. 93–98). https://doi.org/10.1016/j.conb.2013.12.004</p>
+<p>Sutton, R. S., &amp; Barto, A. G. (2005). Reinforcement Learning: An Introduction. IEEE Transactions on Neural Networks, 9, 1054–1054. https://doi.org/10.1109/tnn.1998.712192</p>
+<p>Tversky, A., &amp; Kahneman, D. (1992). Advances in Prospect Theory: Cumulative Representation of Uncertainty. In Journal of Risk and Uncertainty (Vol. 5).</p>
+<p>Vehtari, A., Gelman, A., &amp; Gabry, J. (2017). Practical Bayesian model evaluation using leave-one-out cross-validation and WAIC. Statistics and Computing, 27, 1413–1432. https://doi.org/10.1007/s11222-016-9696-4 Wilson, R. C., &amp; Collins, A. G. (2019). Ten simple rules for the computational modeling of behavioral data. ELife, 8. https://doi.org/10.7554/eLife.49547 Yechiam, E., &amp; Hochman, G. (2013). Loss-aversion or loss-attention: The impact of losses on cognitive performance. Cognitive Psychology, 66, 212–231. https://doi.org/10.1016/j.cogpsych.2012.12.001</p></section></section><section id="analysis-code"><h2>Analysis code</h2><p>The supplied R Markdown notebook uses R, Stan and hBayesDM. Candidate identifier removed and input filename changed to bandit_data.txt. The original course data are not distributed; the notebook has not been rerun for publication.</p><div class="resource-links"><a class="primary-action" href="reinforcement-learning-analysis.Rmd" download>Download R Markdown ↧</a></div><details class="code-chunk"><summary>Notebook header</summary><pre><code>---
+title: &quot; Computational Cognitive Modelling Assignment&quot;
+author: &quot;Aakrisht Anil Kalia&quot;
+date: &quot;`r Sys.Date()`&quot;
+output: html_document
+---</code></pre></details>
+<details class="code-chunk"><summary>setup</summary><pre><code>```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```
+
+#Libraries</code></pre></details>
+<details class="code-chunk"><summary>Chunk 1</summary><pre><code>```{r}
+library(rstan)
+library(hBayesDM)
+library(loo)
+library(bayesplot)
+library(tidyverse)
+library(corrplot)
+library(scales)
+options(mc.cores = parallel::detectCores())
+rstan_options(auto_write = TRUE)
+```
+
+
+
+## Data Loading &amp; Validation</code></pre></details>
+<details class="code-chunk"><summary>Chunk 2</summary><pre><code>```{r}
+raw_df &lt;- read.table(&quot;bandit_data.txt&quot;, header = TRUE, sep = &quot;\t&quot;)
+
+dim(raw_df)
+length(unique(raw_df$subjID))
+summary(raw_df)
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 3</summary><pre><code>```{r}
+theme_report &lt;- function(base_size = 12) {
+  theme_classic(base_size = base_size) +
+    theme(
+      text = element_text(color = &quot;black&quot;),
+      axis.title = element_text(face = &quot;bold&quot;),
+      axis.text = element_text(color = &quot;black&quot;),
+      plot.title = element_text(face = &quot;bold&quot;, hjust = 0.5),
+      plot.subtitle = element_text(hjust = 0.5),
+      legend.position = &quot;right&quot;,
+      legend.title = element_text(face = &quot;bold&quot;),
+      strip.background = element_blank(),
+      strip.text = element_text(face = &quot;bold&quot;)
+    )
+}
+```
+
+
+## Behavioural Preprocessing &amp; Summary</code></pre></details>
+<details class="code-chunk"><summary>Chunk 4</summary><pre><code>```{r}
+df &lt;- raw_df %&gt;%
+  group_by(subjID) %&gt;%
+  mutate(
+    prev_choice = lag(choice),
+    prev_gain = lag(gain),
+    prev_loss = lag(loss),
+    stay = as.integer(choice == prev_choice),
+    switch = as.integer(choice != prev_choice)
+  ) %&gt;%
+  ungroup()
+
+choice_dist &lt;- df %&gt;%
+  count(subjID, choice, name = &quot;n&quot;) %&gt;%
+  group_by(subjID) %&gt;%
+  mutate(prop = n / sum(n)) %&gt;%
+  ungroup()
+
+choice_summary &lt;- choice_dist %&gt;%
+  group_by(choice) %&gt;%
+  summarise(
+    mean_prop = mean(prop, na.rm = TRUE),
+    sd_prop   = sd(prop, na.rm = TRUE),
+    .groups = &quot;drop&quot;
+  )
+
+switch_rate_subj &lt;- df %&gt;%
+  group_by(subjID) %&gt;%
+  summarise(switch_rate = mean(switch, na.rm = TRUE), .groups = &quot;drop&quot;)
+
+win_stay_subj &lt;- df %&gt;%
+  filter(prev_gain == 1) %&gt;%
+  group_by(subjID) %&gt;%
+  summarise(win_stay = mean(stay, na.rm = TRUE), .groups = &quot;drop&quot;)
+
+lose_shift_subj &lt;- df %&gt;%
+  filter(prev_loss == -1) %&gt;%
+  group_by(subjID) %&gt;%
+  summarise(lose_shift = mean(switch, na.rm = TRUE), .groups = &quot;drop&quot;)
+
+switch_after_reward &lt;- df %&gt;%
+  filter(prev_gain == 1) %&gt;%
+  group_by(subjID) %&gt;%
+  summarise(switch_after_reward = mean(switch, na.rm = TRUE), .groups = &quot;drop&quot;)
+
+switch_after_punishment &lt;- df %&gt;%
+  filter(prev_loss == -1) %&gt;%
+  group_by(subjID) %&gt;%
+  summarise(switch_after_punishment = mean(switch, na.rm = TRUE), .groups = &quot;drop&quot;)
+
+neutral_stay_subj &lt;- df %&gt;%
+  filter(prev_gain == 0, prev_loss == 0) %&gt;%
+  group_by(subjID) %&gt;%
+  summarise(neutral_stay = mean(stay, na.rm = TRUE), .groups = &quot;drop&quot;)
+
+stay_by_outcome &lt;- df %&gt;%
+  mutate(
+    outcome_type = case_when(
+      prev_gain == 1 ~ &quot;Win&quot;,
+      prev_loss == -1 ~ &quot;Loss&quot;,
+      prev_gain == 0 &amp; prev_loss == 0 ~ &quot;Neutral&quot;,
+      TRUE ~ NA_character_
+    )
+  ) %&gt;%
+  filter(!is.na(outcome_type)) %&gt;%
+  group_by(subjID, outcome_type) %&gt;%
+  summarise(stay_rate = mean(stay, na.rm = TRUE), .groups = &quot;drop&quot;)
+
+stay_summary &lt;- stay_by_outcome %&gt;%
+  group_by(outcome_type) %&gt;%
+  summarise(
+    mean_stay = mean(stay_rate, na.rm = TRUE),
+    sd_stay   = sd(stay_rate, na.rm = TRUE),
+    n         = n(),
+    .groups = &quot;drop&quot;
+  )
+
+behaviour_summary &lt;- tibble(
+  measure = c(
+    &quot;Reward rate&quot;,
+    &quot;Punishment rate&quot;,
+    &quot;Switch rate&quot;,
+    &quot;Win-stay&quot;,
+    &quot;Lose-shift&quot;,
+    &quot;Switch after reward&quot;,
+    &quot;Switch after punishment&quot;,
+    &quot;Neutral stay&quot;
+  ),
+  mean = c(
+    mean(df$gain == 1, na.rm = TRUE),
+    mean(df$loss == -1, na.rm = TRUE),
+    mean(switch_rate_subj$switch_rate, na.rm = TRUE),
+    mean(win_stay_subj$win_stay, na.rm = TRUE),
+    mean(lose_shift_subj$lose_shift, na.rm = TRUE),
+    mean(switch_after_reward$switch_after_reward, na.rm = TRUE),
+    mean(switch_after_punishment$switch_after_punishment, na.rm = TRUE),
+    mean(neutral_stay_subj$neutral_stay, na.rm = TRUE)
+  ),
+  sd = c(
+    sd(df$gain == 1, na.rm = TRUE),
+    sd(df$loss == -1, na.rm = TRUE),
+    sd(switch_rate_subj$switch_rate, na.rm = TRUE),
+    sd(win_stay_subj$win_stay, na.rm = TRUE),
+    sd(lose_shift_subj$lose_shift, na.rm = TRUE),
+    sd(switch_after_reward$switch_after_reward, na.rm = TRUE),
+    sd(switch_after_punishment$switch_after_punishment, na.rm = TRUE),
+    sd(neutral_stay_subj$neutral_stay, na.rm = TRUE)
+  )
+)
+
+persev_test &lt;- t.test(neutral_stay_subj$neutral_stay, mu = 0.25)
+
+choice_summary
+behaviour_summary
+stay_summary
+persev_test
+```
+
+## Agnostic analyses plots</code></pre></details>
+<details class="code-chunk"><summary>Chunk 5</summary><pre><code>```{r}
+behav_long &lt;- bind_rows(
+  switch_rate_subj %&gt;% transmute(subjID, measure = &quot;Switch rate&quot;, value = switch_rate),
+  win_stay_subj %&gt;% transmute(subjID, measure = &quot;Win-stay&quot;, value = win_stay),
+  lose_shift_subj %&gt;% transmute(subjID, measure = &quot;Lose-shift&quot;, value = lose_shift),
+  neutral_stay_subj %&gt;% transmute(subjID, measure = &quot;Neutral stay&quot;, value = neutral_stay)
+)
+
+p_behav &lt;- ggplot(behav_long, aes(x = measure, y = value)) +
+  geom_violin(fill = &quot;grey85&quot;, color = &quot;grey40&quot;, alpha = 0.9) +
+  geom_jitter(width = 0.08, alpha = 0.45, size = 1.8, color = &quot;black&quot;) +
+  stat_summary(fun = mean, geom = &quot;point&quot;, size = 3, shape = 21, fill = &quot;red&quot;, color = &quot;black&quot;) +
+  stat_summary(fun.data = mean_cl_normal, geom = &quot;errorbar&quot;, width = 0.22, color = &quot;black&quot;) +
+  scale_y_continuous(limits = c(0, 1), labels = label_number(accuracy = 0.01)) +
+  labs(x = NULL, y = &quot;Proportion&quot;, title = &quot;Behavioural summary measures&quot;) +
+  theme_report()
+
+p_behav
+ggsave(&quot;figure_behavioural_summary.png&quot;, p_behav, width = 7, height = 4.8, dpi = 600)
+```
+
+## Fit Model 1 — bandit4arm_4par</code></pre></details>
+<details class="code-chunk"><summary>Chunk 6</summary><pre><code>```{r}
+dataFile &lt;- &quot;bandit_data.txt&quot;
+
+if (file.exists(&quot;bandit4arm_4par_fit.rds&quot;)) {
+  bandit4Fit &lt;- readRDS(&quot;bandit4arm_4par_fit.rds&quot;)
+  
+} else {
+  bandit4Fit &lt;- bandit4arm_4par(
+    data    = dataFile,
+    nchain  = 4, ncore = 4,
+    niter   = 2000, nwarmup = 1000,
+    nthin   = 1, init = &quot;random&quot;
+  )                                          
+  saveRDS(bandit4Fit, &quot;bandit4arm_4par_fit.rds&quot;)
+}                                            
+```
+
+
+## Fit Model 2 — bandit4arm_singleA_lapse</code></pre></details>
+<details class="code-chunk"><summary>Chunk 7</summary><pre><code>```{r}
+if (file.exists(&quot;bandit4arm_singleA_lapse_fit.rds&quot;)) {
+  bandit_singleAFit &lt;- readRDS(&quot;bandit4arm_singleA_lapse_fit.rds&quot;)
+} else {
+  bandit_singleAFit &lt;- bandit4arm_singleA_lapse(
+    data    = dataFile,
+    nchain  = 4, ncore = 4,
+    niter   = 2000, nwarmup = 1000,
+    nthin   = 1, init = &quot;random&quot;
+  )
+  saveRDS(bandit_singleAFit, &quot;bandit4arm_singleA_lapse_fit.rds&quot;)
+}
+```
+
+
+## Fit Model 3 — bandit4arm_lapse</code></pre></details>
+<details class="code-chunk"><summary>Chunk 8</summary><pre><code>```{r}
+if (file.exists(&quot;bandit4arm_lapse_fit.rds&quot;)) {
+  bandit4LFit &lt;- readRDS(&quot;bandit4arm_lapse_fit.rds&quot;)
+} else {
+  bandit4LFit &lt;- bandit4arm_lapse(
+    data    = dataFile,
+    nchain  = 4, ncore = 4,
+    niter   = 2000, nwarmup = 1000,
+    nthin   = 1, init = &quot;random&quot;
+  )                                          
+  saveRDS(bandit4LFit, &quot;bandit4arm_lapse_fit.rds&quot;)
+}                                            
+```
+
+
+## Fit Model 4 — bandit4arm_2par_lapse</code></pre></details>
+<details class="code-chunk"><summary>Chunk 9</summary><pre><code>```{r}
+
+if (file.exists(&quot;bandit4arm_2par_lapse_fit.rds&quot;)) {
+  bandit_2parFit &lt;- readRDS(&quot;bandit4arm_2par_lapse_fit.rds&quot;)
+} else {
+  bandit_2parFit &lt;- bandit4arm_2par_lapse(
+    data = dataFile, nchain = 4, ncore = 4,
+    niter = 2000, nwarmup = 1000, nthin = 1, init = &quot;random&quot;
+  )
+  saveRDS(bandit_2parFit, &quot;bandit4arm_2par_lapse_fit.rds&quot;)
+}
+```
+
+
+## Fit Model 5 — bandit4arm_lapse_decay</code></pre></details>
+<details class="code-chunk"><summary>Chunk 10</summary><pre><code>```{r}
+if (file.exists(&quot;bandit_lapse_decay_fit.rds&quot;)) {
+  bandit_decayFit &lt;- readRDS(&quot;bandit_lapse_decay_fit.rds&quot;)
+} else {
+  bandit_decayFit &lt;- bandit4arm_lapse_decay(
+    data    = dataFile,
+    nchain  = 4, ncore = 4,
+    niter   = 2000, nwarmup = 1000,
+    nthin   = 1, init = &quot;random&quot;
+  )                                          
+  saveRDS(bandit_decayFit, &quot;bandit_lapse_decay_fit.rds&quot;)
+}                                            
+```
+
+## Model Comparison step (LOO-CV)</code></pre></details>
+<details class="code-chunk"><summary>Chunk 11</summary><pre><code>```{r}
+
+
+printFit(bandit4Fit, bandit4LFit, bandit_decayFit, bandit_singleAFit, bandit_2parFit)
+
+
+log_lik_4par    &lt;- extract_log_lik(bandit4Fit$fit,        merge_chains = FALSE)
+log_lik_lapse   &lt;- extract_log_lik(bandit4LFit$fit,       merge_chains = FALSE)
+log_lik_decay   &lt;- extract_log_lik(bandit_decayFit$fit,   merge_chains = FALSE)
+log_lik_singleA &lt;- extract_log_lik(bandit_singleAFit$fit, merge_chains = FALSE)
+log_lik_2par    &lt;- extract_log_lik(bandit_2parFit$fit,    merge_chains = FALSE)
+
+
+loo_4par    &lt;- loo(log_lik_4par,    r_eff = relative_eff(exp(log_lik_4par)))
+loo_lapse   &lt;- loo(log_lik_lapse,   r_eff = relative_eff(exp(log_lik_lapse)))
+loo_decay   &lt;- loo(log_lik_decay,   r_eff = relative_eff(exp(log_lik_decay)))
+loo_singleA &lt;- loo(log_lik_singleA, r_eff = relative_eff(exp(log_lik_singleA)))
+loo_2par    &lt;- loo(log_lik_2par,    r_eff = relative_eff(exp(log_lik_2par)))
+
+print(loo_4par); print(loo_lapse); print(loo_decay)
+print(loo_singleA); print(loo_2par)
+
+loo_compare(loo_lapse, loo_4par, loo_singleA, loo_decay, loo_2par)
+
+
+waic_4par    &lt;- waic(log_lik_4par)
+waic_lapse   &lt;- waic(log_lik_lapse)
+waic_decay   &lt;- waic(log_lik_decay)
+waic_singleA &lt;- waic(log_lik_singleA)
+waic_2par    &lt;- waic(log_lik_2par)
+
+print(waic_4par); print(waic_lapse); print(waic_decay)
+print(waic_singleA); print(waic_2par)
+
+loo_compare(waic_lapse, waic_4par, waic_singleA, waic_decay, waic_2par)
+
+
+plot(loo_4par,    main = &quot;Pareto-k: bandit4arm_4par&quot;)
+plot(loo_lapse,   main = &quot;Pareto-k: bandit4arm_lapse&quot;)
+plot(loo_decay,   main = &quot;Pareto-k: bandit4arm_lapse_decay&quot;)
+plot(loo_singleA, main = &quot;Pareto-k: bandit4arm_singleA_lapse&quot;)
+plot(loo_2par,    main = &quot;Pareto-k: bandit4arm_2par_lapse&quot;)
+```
+
+## Model Diagnostics (Winning Model bandit4arm_lapse )</code></pre></details>
+<details class="code-chunk"><summary>Chunk 12</summary><pre><code>```{r}
+winFit &lt;- bandit4LFit    
+print(winFit$fit, pars = c(&quot;mu_Arew&quot;, &quot;mu_Apun&quot;, &quot;mu_R&quot;, &quot;mu_P&quot;, &quot;mu_xi&quot;))
+check_hmc_diagnostics(winFit$fit)
+plot(winFit, type = &quot;trace&quot;)
+plot(winFit)
+```
+
+## Individual Parameter Estimates</code></pre></details>
+<details class="code-chunk"><summary>Chunk 13</summary><pre><code>```{r}
+ind_params &lt;- winFit$allIndPars
+write.csv(ind_params, &quot;individual_parameters.csv&quot;, row.names = FALSE)
+
+ind_params %&gt;%
+  summarise(across(where(is.numeric) &amp; !starts_with(&quot;subjID&quot;),
+                   list(mean = mean, sd = sd)))
+
+ind_params_long &lt;- ind_params %&gt;%
+  pivot_longer(-subjID, names_to = &quot;parameter&quot;, values_to = &quot;value&quot;)
+
+ggplot(ind_params_long, aes(x = parameter, y = value)) +
+  geom_violin(fill = &quot;lightblue&quot;, alpha = 0.6) +
+  geom_jitter(width = 0.1, alpha = 0.5, size = 1.5) +
+  stat_summary(fun = mean, geom = &quot;point&quot;, shape = 18, size = 4, colour = &quot;red&quot;) +
+  theme_report() +
+  labs(title = &quot;Individual Parameter Estimates&quot;,
+       x = &quot;Parameter&quot;, y = &quot;Posterior Mean&quot;)
+
+param_cor &lt;- cor(ind_params[, c(&quot;Arew&quot;, &quot;Apun&quot;, &quot;R&quot;, &quot;P&quot;, &quot;xi&quot;)])
+round(param_cor, 2)
+
+corrplot(param_cor,
+         method = &quot;color&quot;, type = &quot;upper&quot;,
+         addCoef.col = &quot;black&quot;, tl.col = &quot;black&quot;,
+         title = &quot;Parameter Correlation Matrix&quot;,
+         mar = c(0, 0, 1, 0))
+```
+
+## Simulation Run</code></pre></details>
+<details class="code-chunk"><summary>Chunk 14</summary><pre><code>```{r}
+set.seed(1234)
+nTrials  &lt;- 330
+nArms    &lt;- 4
+orig_data &lt;- raw_df
+
+
+reconstruct_schedules &lt;- function(p_data, nTrials, nArms) {
+  gain_mat &lt;- matrix(0, nTrials, nArms)
+  loss_mat &lt;- matrix(0, nTrials, nArms)
+  for (arm in 1:nArms) {
+    arm_idx &lt;- which(p_data$choice == arm)
+    if (length(arm_idx) &gt;= 2) {
+      g &lt;- approx(arm_idx, p_data$gain[arm_idx], xout = 1:nTrials,
+                  method = &quot;constant&quot;, rule = 2)$y
+      l &lt;- approx(arm_idx, p_data$loss[arm_idx], xout = 1:nTrials,
+                  method = &quot;constant&quot;, rule = 2)$y
+      gain_mat[, arm] &lt;- replace(g, is.na(g), 0)
+      loss_mat[, arm] &lt;- replace(l, is.na(l), 0)
+    } else if (length(arm_idx) == 1) {
+      gain_mat[, arm] &lt;- p_data$gain[arm_idx]
+      loss_mat[, arm] &lt;- p_data$loss[arm_idx]
+    }
+    
+  }                                         
+  return(list(gain = gain_mat, loss = loss_mat))
+}                                            
+
+
+simulateParticipant_v2 &lt;- function(params, full_gain, full_loss) {
+  Arew &lt;- params[&quot;Arew&quot;]; Apun &lt;- params[&quot;Apun&quot;]
+R    &lt;- params[&quot;R&quot;];    P    &lt;- params[&quot;P&quot;];   xi &lt;- params[&quot;xi&quot;]
+if (any(is.na(c(Arew, Apun, R, P, xi))))
+    return(sample(1:nArms, nTrials, replace = TRUE))
+  R &lt;- min(R, 20); P &lt;- min(P, 20)
+
+  V_rew   &lt;- rep(0, nArms)
+  V_pun   &lt;- rep(0, nArms)
+  choices &lt;- numeric(nTrials)
+
+  for (t in 1:nTrials) {
+    V_total &lt;- R * V_rew + P * V_pun
+    exp_V   &lt;- exp(V_total - max(V_total))
+    probs   &lt;- exp_V / sum(exp_V)
+    probs   &lt;- (1 - xi) * probs + xi / nArms
+    if (any(!is.finite(probs)) || any(probs &lt; 0)) probs &lt;- rep(1/nArms, nArms)
+    probs   &lt;- probs / sum(probs)
+
+    choices[t] &lt;- sample(1:nArms, 1, prob = probs)
+    ch &lt;- choices[t]
+
+    if (!is.na(full_gain[t, ch]))
+      V_rew[ch] &lt;- V_rew[ch] + Arew * (full_gain[t, ch] - V_rew[ch])
+    if (!is.na(full_loss[t, ch]))
+      V_pun[ch] &lt;- V_pun[ch] + Apun * (full_loss[t, ch] - V_pun[ch])
+  }                                          
+
+  return(choices)
+}                                            
+
+
+sim_rows &lt;- list()
+for (id in unique(orig_data$subjID)) {
+  p_data &lt;- orig_data %&gt;% filter(subjID == id)
+  params &lt;- as.numeric(ind_params[ind_params$subjID == id,
+                                 c(&quot;Arew&quot;, &quot;Apun&quot;, &quot;R&quot;, &quot;P&quot;, &quot;xi&quot;)])
+names(params) &lt;- c(&quot;Arew&quot;, &quot;Apun&quot;, &quot;R&quot;, &quot;P&quot;, &quot;xi&quot;)
+
+  sched       &lt;- reconstruct_schedules(p_data, nTrials, nArms)
+  sim_choices &lt;- simulateParticipant_v2(params, sched$gain, sched$loss)
+
+  sim_rows[[as.character(id)]] &lt;- data.frame(
+    subjID = id,
+    gain   = p_data$gain,
+    loss   = p_data$loss,
+    choice = sim_choices
+  )                                   
+}                                            
+
+sim_df &lt;- bind_rows(sim_rows)
+write.table(sim_df, &quot;simulated_data_v2.txt&quot;,
+            sep = &quot;\t&quot;, row.names = FALSE, quote = FALSE)
+```
+
+## Posterior Predictive Check (Switch Rate)</code></pre></details>
+<details class="code-chunk"><summary>Chunk 15</summary><pre><code>```{r}
+compute_switch_rate &lt;- function(dat) {
+  dat %&gt;%
+    group_by(subjID) %&gt;%
+    mutate(switch = as.integer(choice != lag(choice))) %&gt;%
+    summarise(switch_rate = mean(switch, na.rm = TRUE))
+}                                            
+
+real_switch &lt;- compute_switch_rate(orig_data)
+sim_switch  &lt;- compute_switch_rate(sim_df)
+
+ppc_cor &lt;- cor.test(real_switch$switch_rate, sim_switch$switch_rate)
+print(ppc_cor)
+
+
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 16</summary><pre><code>```{r}
+ppc_switch_df &lt;- tibble(
+  real = real_switch$switch_rate,
+  sim = sim_switch$switch_rate
+)
+
+p_ppc_switch &lt;- ggplot(ppc_switch_df, aes(x = real, y = sim)) +
+  geom_point(size = 2.4, alpha = 0.7, color = &quot;steelblue&quot;) +
+  geom_smooth(method = &quot;lm&quot;, se = FALSE, color = &quot;grey40&quot;, linewidth = 0.8) +
+  geom_abline(intercept = 0, slope = 1, linetype = &quot;dashed&quot;, color = &quot;red&quot;) +
+  labs(
+    x = &quot;Observed switch rate&quot;,
+    y = &quot;Simulated switch rate&quot;,
+    title = &quot;Posterior predictive check: switch rate&quot;
+  ) +
+  theme_report()
+
+p_ppc_switch
+ggsave(&quot;figure_ppc_switch.png&quot;, p_ppc_switch, width = 5.8, height = 4.8, dpi = 600)
+```</code></pre></details>
+<details class="code-chunk"><summary>ppc-extended</summary><pre><code>```{r ppc-extended}
+compute_win_stay &lt;- function(dat) {
+  dat %&gt;%
+    group_by(subjID) %&gt;%
+    mutate(prev_gain = lag(gain), prev_choice = lag(choice), stay = as.integer(choice == prev_choice)) %&gt;%
+    filter(prev_gain == 1) %&gt;%
+    summarise(win_stay = mean(stay, na.rm = TRUE), .groups = &quot;drop&quot;)
+}
+
+compute_lose_shift &lt;- function(dat) {
+  dat %&gt;%
+    group_by(subjID) %&gt;%
+    mutate(prev_loss = lag(loss), prev_choice = lag(choice), switch = as.integer(choice != prev_choice)) %&gt;%
+    filter(prev_loss == -1) %&gt;%
+    summarise(lose_shift = mean(switch, na.rm = TRUE), .groups = &quot;drop&quot;)
+}
+
+real_ws &lt;- compute_win_stay(orig_data)
+sim_ws  &lt;- compute_win_stay(sim_df)
+
+real_ls &lt;- compute_lose_shift(orig_data)
+sim_ls  &lt;- compute_lose_shift(sim_df)
+
+ws_cor &lt;- cor.test(real_ws$win_stay, sim_ws$win_stay)
+ls_cor &lt;- cor.test(real_ls$lose_shift, sim_ls$lose_shift)
+
+print(ws_cor)
+print(ls_cor)
+
+p_ws &lt;- ggplot(data.frame(real = real_ws$win_stay, sim = sim_ws$win_stay),
+               aes(x = real, y = sim)) +
+  geom_point(size = 2.4, alpha = 0.7, color = &quot;steelblue&quot;) +
+  geom_smooth(method = &quot;lm&quot;, se = FALSE, color = &quot;grey40&quot;, linewidth = 0.8) +
+  geom_abline(linetype = &quot;dashed&quot;, color = &quot;red&quot;) +
+  labs(x = &quot;Observed win-stay&quot;, y = &quot;Simulated win-stay&quot;,
+       title = sprintf(&quot;Win-stay: r = %.2f, p = %.3f&quot;,
+                       ws_cor$estimate, ws_cor$p.value)) +
+  theme_report()
+
+p_ls &lt;- ggplot(data.frame(real = real_ls$lose_shift, sim = sim_ls$lose_shift),
+               aes(x = real, y = sim)) +
+  geom_point(size = 2.4, alpha = 0.7, color = &quot;steelblue&quot;) +
+  geom_smooth(method = &quot;lm&quot;, se = FALSE, color = &quot;grey40&quot;, linewidth = 0.8) +
+  geom_abline(linetype = &quot;dashed&quot;, color = &quot;red&quot;) +
+  labs(x = &quot;Observed lose-shift&quot;, y = &quot;Simulated lose-shift&quot;,
+       title = sprintf(&quot;Lose-shift: r = %.2f, p = %.3f&quot;,
+                       ls_cor$estimate, ls_cor$p.value)) +
+  theme_report()
+
+p_ppc_all &lt;- p_ppc_switch | p_ws | p_ls
+ggsave(&quot;figure_ppc_combined.png&quot;, p_ppc_all, width = 14, height = 4.8, dpi = 600)
+```
+
+
+## Refitting Model on Simulated Data</code></pre></details>
+<details class="code-chunk"><summary>Chunk 17</summary><pre><code>```{r}
+if (file.exists(&quot;simulated_fit_v2.rds&quot;)) {
+  simFit_v2 &lt;- readRDS(&quot;simulated_fit_v2.rds&quot;)
+} else {
+  simFit_v2 &lt;- bandit4arm_lapse(
+  data    = &quot;simulated_data_v2.txt&quot;,
+  nchain  = 4, ncore = 4,
+  niter   = 2000, nwarmup = 1000,
+  nthin   = 1, init = &quot;random&quot;
+)                                         
+  saveRDS(simFit_v2, &quot;simulated_fit_v2.rds&quot;)
+}                                            
+```
+
+## Parameter Recovery</code></pre></details>
+<details class="code-chunk"><summary>Chunk 18</summary><pre><code>```{r}
+sim_params &lt;- simFit_v2$allIndPars
+merged &lt;- merge(ind_params, sim_params,
+                by = &quot;subjID&quot;, suffixes = c(&quot;_real&quot;, &quot;_sim&quot;))
+
+recovery_long &lt;- bind_rows(lapply(c(&quot;Arew&quot;, &quot;Apun&quot;, &quot;R&quot;, &quot;P&quot;, &quot;xi&quot;), function(param) {
+  r_test &lt;- cor.test(merged[[paste0(param, &quot;_real&quot;)]], merged[[paste0(param, &quot;_sim&quot;)]])
+  data.frame(
+    parameter = sprintf(&quot;%s\nr = %.2f, p = %.3f&quot;, param,
+                        r_test$estimate, r_test$p.value),
+    real  = merged[[paste0(param, &quot;_real&quot;)]],
+    recovered = merged[[paste0(param, &quot;_sim&quot;)]]
+  )
+}))
+
+p_recovery &lt;- ggplot(recovery_long, aes(x = real, y = recovered)) +
+  geom_point(size = 2, alpha = 0.7, color = &quot;steelblue&quot;) +
+  geom_smooth(method = &quot;lm&quot;, se = FALSE, color = &quot;grey40&quot;, linewidth = 0.7) +
+  geom_abline(linetype = &quot;dashed&quot;, color = &quot;red&quot;) +
+  facet_wrap(~ parameter, scales = &quot;free&quot;, ncol = 3) +
+  labs(x = &quot;True parameter&quot;, y = &quot;Recovered parameter&quot;) +
+  theme_report()
+
+p_recovery
+ggsave(&quot;figure_recovery.png&quot;, p_recovery, width = 10, height = 6.5, dpi = 600)
+
+
+
+```</code></pre></details>
+<details class="code-chunk"><summary>Chunk 19</summary><pre><code>```{r}
+
+param_df &lt;- ind_params %&gt;%
+  select(subjID, Arew, Apun, R, P, xi)
+
+cor_mat &lt;- cor(param_df[, -1], use = &quot;pairwise.complete.obs&quot;)
+
+print(round(cor_mat, 3))
+corrplot(cor_mat, method = &quot;color&quot;, type = &quot;upper&quot;, tl.col = &quot;black&quot;)
+```</code></pre></details></section></article></div></main><footer class="wrap footer portfolio-footer"><span>© 2026 Aakrisht Anil Kalia</span><div><a href="https://github.com/aakrishtt">GitHub</a> <a href="https://www.linkedin.com/in/aakrishtt/">LinkedIn</a> <a href="mailto:Aakrisht000@gmail.com">Email</a></div></footer></body></html>

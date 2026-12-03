@@ -1,0 +1,2284 @@
+---
+title             : "REPORT"
+shorttitle        : "\\phantom{x} "
+
+
+author: 
+  - name          : "Aakrisht Anil Kalia"
+    affiliation   : "\\phantom{x}"
+
+affiliation:
+  - id            : ""
+    institution   : "PSYC0146 Advanced Statistics: Data Analysis and Modelling 25/26"
+
+note              : "**Word count:** 3000 words | **Dataset:** data_26"
+
+floatsintext      : yes
+linenumbers       : no
+draft             : no
+mask              : no
+
+figurelist        : no
+tablelist         : no
+footnotelist      : no
+
+classoption       : "man"
+output:
+  papaja::apa6_pdf:
+    latex_engine: xelatex
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE, 
+                      fig.pos = "H", out.width = "100%")
+
+```
+
+
+
+```{r eval=FALSE, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE, eval = FALSE)
+# Installing libraries
+
+install.packages("tidyverse")
+install.packages("lme4")
+install.packages("lmerTest")
+install.packages("lavaan")
+install.packages("knitr")
+install.packages("kableExtra")
+install.packages("broom")
+install.packages("broom.mixed")
+install.packages("emmeans")
+install.packages("effectsize")
+install.packages("corrplot")
+install.packages("patchwork")
+install.packages("ggdist")
+install.packages("viridis")
+install.packages("tibble")
+install.packages("brms")
+install.packages("loo")
+```
+
+
+
+```{r}
+# Loading packages
+
+library(tidyverse)
+library(knitr)
+library(kableExtra)
+
+
+library(lme4)
+library(lmerTest)
+library(broom)
+library(broom.mixed)
+library(emmeans)
+library(effectsize)
+
+
+library(lavaan)
+
+
+library(brms)
+library(loo)
+
+
+library(corrplot)
+library(patchwork)
+library(ggdist)
+library(viridis)
+```
+
+
+```{r}
+# Set APA-style theme for all plots
+theme_set(theme_minimal() + 
+            theme(
+              plot.title = element_text(face = "bold", size = 14),
+              axis.title = element_text(face = "bold", size = 12),
+              axis.text = element_text(size = 11),
+              legend.position = "bottom",
+              legend.title = element_text(face = "bold"),
+              panel.grid.minor = element_blank(),
+              strip.text = element_text(face = "bold", size = 11),
+              panel.border = element_rect(color = "grey20", fill = NA, linewidth = 0.5)
+            ))
+```
+
+
+
+```{r}
+# Loading Dataset
+wide <- read_csv("data_26.csv", show_col_types = FALSE)
+task <- read_csv("data_26_task.csv", show_col_types = FALSE)
+
+# Quality Check
+stopifnot(nrow(wide) == 924, n_distinct(task$ID) == 924)
+```
+
+# PRE-PROCESSING & VARIABLE CREATION
+
+```{r}
+# Wide format enhancements
+data_wide <- wide %>%
+  mutate(
+
+# Center continuous predictors
+    age_c = scale(age, scale = FALSE)[,1],
+    ses_c = scale(ses, scale = FALSE)[,1],
+    
+# H1 Grouping: Evening vs. (Morning + Intermediate)
+
+# Set chronotype as factor with evening as REFERENCE (first level)
+    chronotype = factor(chronotype, levels = c("evening", "morning", "intermediate")),
+    
+# Reverse SHAPS so higher score = more pleasure (consistent with DARS/AES)
+    shaps_pleasure = 42 - shaps_total,
+    
+# Binary Outcomes
+    mdd_binary = mdd_current
+  )
+
+# Task format enhancements
+data_task <- task %>%
+  mutate(
+# Factors for plotting
+    chronotype = factor(chronotype, levels = c("morning", "intermediate", "evening")),
+    testing_time = factor(testing_time, levels = c("morning", "evening")),
+    
+# Centered predictors for Mixed Models (avoids convergence issues)
+    difficulty_z = scale(difficulty_level)[,1],
+    reward_z = scale(reward_points)[,1],
+    
+# Binary acceptance
+    accept_binary = as.numeric(accept),
+    
+# For H3: Specific contrasts
+    chronotype_chron = if_else(chronotype == "evening", 1, 0),
+    chronotype_time = if_else(testing_time == "evening", 1, 0)
+  )
+```
+
+# Exploratory descriptive Analysis
+
+```{r}
+# Demographic Summary Table
+demo_table <- data_wide %>%
+  group_by(chronotype) %>%
+  summarise(
+    N = n(),
+    Age_Mean = mean(age, na.rm = TRUE),
+    Age_SD = sd(age, na.rm = TRUE),
+    Female_Pct = round(mean(gender == "Female", na.rm = TRUE) * 100, 1),
+    MDD_Rate = round(mean(mdd_binary, na.rm = TRUE) * 100, 1),
+    .groups = 'drop'  
+  )
+
+kable(demo_table, digits = 2, caption = "Table 1: Participant Demographics by Chronotype")
+
+library(kableExtra)
+
+demo_table %>%
+  kable(
+    digits = 2,
+    col.names = c("Chronotype", "N", "Age (M)", "Age (SD)", "Female (%)", "MDD (%)"),
+    align = "lrrrr",
+    caption = "Table 1: Participant Demographics by Chronotype"
+  ) %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover", "condensed"),
+    full_width = FALSE,
+    position = "center"
+  ) %>%
+  row_spec(0, bold = TRUE, background = "#2C3E50", color = "white") %>%
+  column_spec(1, bold = TRUE) %>%
+  column_spec(6, background = ifelse(demo_table$MDD_Rate > mean(demo_table$MDD_Rate), "white", "white"))
+
+
+# Correlation Matrix of Scales (Visualisation)
+
+# Checks for multicollinearity and relationships between symptoms
+
+cor_data <- data_wide %>%
+  select(aes_total, dars_total, shaps_pleasure, meq_total, age, ses) %>%
+  rename(Apathy_Inv = aes_total, Anhedonia_Inv = dars_total, Pleasure = shaps_pleasure, Eveningness = meq_total)
+
+M <- cor(cor_data, use = "pairwise.complete.obs")
+
+# Plot Heatmap
+corrplot(M, method = "color", type = "upper", 
+         addCoef.col = "grey", tl.col = "grey", diag = FALSE,
+         title = "Figure 1: Exploratory Correlation Matrix of Key Scales",
+         mar = c(0,0,2,0))
+
+
+write.csv(demo_table, "table_demographics.csv", row.names = FALSE)
+
+```
+
+# H1
+
+```{r}
+# HYPOTHESIS 1: CHRONOTYPE & MENTAL HEALTH OUTCOMES
+
+
+
+# Model A: MDD Risk (Logistic Regression because outcome is binary 0/1)
+h1_mdd <- glm(mdd_binary ~ chronotype, family = binomial(link = "logit"), data = data_wide)
+
+# Model B: Apathy measured by Apathy Evaluation Scale (higher = more apathy)
+h1_aes <- lm(aes_total ~ chronotype, data = data_wide)
+
+# Model C: Anhedonia measured by DARS (higher = more anhedonia)
+h1_dars <- lm(dars_total ~ chronotype, data = data_wide)
+
+# Model D: Pleasure capacity measured by SHAPS (reversed scoring: higher = more pleasure)
+h1_shaps <- lm(shaps_pleasure ~ chronotype, data = data_wide)
+```
+
+
+```{r}
+# Extract Model Results and Calculate Effect Sizes
+
+# Cohen's d calculated as: (M_group - M_reference) / SD_pooled
+
+# Logistic models report Odds Ratios and log-odds
+
+library(broom)
+library(effectsize)
+
+# Extract df.residual from each model
+df_mdd <- h1_mdd$df.residual
+df_aes <- df.residual(h1_aes)
+df_dars <- df.residual(h1_dars)
+df_shaps <- df.residual(h1_shaps)
+
+# Function to calculate Cohen's d for linear models
+calculate_cohens_d <- function(model, data, outcome_var, reference = "evening") {
+  pooled_sd <- sigma(model)
+  means <- data %>%
+    group_by(chronotype) %>%
+    summarise(mean_val = mean(!!sym(outcome_var), na.rm = TRUE), .groups = "drop")
+  
+  ref_mean <- means %>% filter(chronotype == reference) %>% pull(mean_val)
+  
+  results <- means %>%
+    filter(chronotype != reference) %>%
+    mutate(
+      cohens_d = (mean_val - ref_mean) / pooled_sd,
+      comparison = paste0(chronotype, " vs. ", reference)
+    )
+  return(results)
+}
+```
+
+
+```{r}
+# Calculate effect sizes for linear models
+d_aes <- calculate_cohens_d(h1_aes, data_wide, "aes_total")
+d_dars <- calculate_cohens_d(h1_dars, data_wide, "dars_total")
+d_shaps <- calculate_cohens_d(h1_shaps, data_wide, "shaps_pleasure")
+
+h1_summary <- bind_rows(
+  tidy(h1_mdd, conf.int = TRUE, exponentiate = TRUE) %>% 
+    filter(term != "(Intercept)") %>% 
+    mutate(Model = "MDD Risk (Logit)", 
+           Test_Stat = "z",
+           DF = df_mdd,
+           Effect_Size = estimate,
+           ES_Type = "OR",
+           CI_Lower = conf.low,
+           CI_Upper = conf.high,
+           Log_OR = log(estimate)) %>%
+    select(-estimate) %>%
+    rename(estimate = Log_OR),
+  
+  tidy(h1_aes, conf.int = TRUE) %>% 
+    filter(term != "(Intercept)") %>% 
+    mutate(Model = "Apathy (AES)", 
+           Test_Stat = "t",
+           DF = df_aes,
+           Effect_Size = case_when(
+             str_detect(term, "morning") ~ d_aes %>% filter(chronotype == "morning") %>% pull(cohens_d),
+             str_detect(term, "intermediate") ~ d_aes %>% filter(chronotype == "intermediate") %>% pull(cohens_d)
+           ),
+           ES_Type = "Cohen's d",
+           CI_Lower = conf.low,
+           CI_Upper = conf.high),
+  
+  tidy(h1_dars, conf.int = TRUE) %>% 
+    filter(term != "(Intercept)") %>% 
+    mutate(Model = "Anhedonia (DARS)", 
+           Test_Stat = "t",
+           DF = df_dars,
+           Effect_Size = case_when(
+             str_detect(term, "morning") ~ d_dars %>% filter(chronotype == "morning") %>% pull(cohens_d),
+             str_detect(term, "intermediate") ~ d_dars %>% filter(chronotype == "intermediate") %>% pull(cohens_d)
+           ),
+           ES_Type = "Cohen's d",
+           CI_Lower = conf.low,
+           CI_Upper = conf.high),
+  
+  tidy(h1_shaps, conf.int = TRUE) %>% 
+    filter(term != "(Intercept)") %>% 
+    mutate(Model = "Pleasure (SHAPS)", 
+           Test_Stat = "t",
+           DF = df_shaps,
+           Effect_Size = case_when(
+             str_detect(term, "morning") ~ d_shaps %>% filter(chronotype == "morning") %>% pull(cohens_d),
+             str_detect(term, "intermediate") ~ d_shaps %>% filter(chronotype == "intermediate") %>% pull(cohens_d)
+           ),
+           ES_Type = "Cohen's d",
+           CI_Lower = conf.low,
+           CI_Upper = conf.high)
+) %>%
+  select(Model, 
+         Comparison = term, 
+         Estimate = estimate, 
+         SE = std.error,
+         CI_Lower,
+         CI_Upper,
+         Statistic = statistic,  
+         Test_Stat,              
+         DF,                     
+         P_Value = p.value,
+         Effect_Size,
+         ES_Type) %>%
+  mutate(
+    
+    Comparison = str_replace(Comparison, "chronotypemorning", "Morning vs. Evening"),
+    Comparison = str_replace(Comparison, "chronotypeintermediate", "Intermediate vs. Evening"),
+    # Create formatted CI column
+    CI_95 = sprintf("[%.2f, %.2f]", CI_Lower, CI_Upper),
+    # Add significance stars
+    Sig = case_when(
+      P_Value < 0.001 ~ "***",
+      P_Value < 0.01 ~ "**",
+      P_Value < 0.05 ~ "*",
+      TRUE ~ ""
+    )
+  )
+print(h1_summary)
+```
+
+
+```{r}
+# Summary Table: Regression Coefficients and Effect Sizes
+h1_summary %>%
+  select(Model, Comparison, Estimate, SE, CI_95, 
+         Statistic, DF, P_Value, Effect_Size, ES_Type, Sig) %>%
+  kable(
+    digits = 3,
+    col.names = c("Model", "Comparison", "β/Log(OR)", "SE", "95% CI", 
+                  "Test Stat", "df", "p", "Effect Size", "Type", ""),
+    caption = "Table 2: Regression Results with Effect Sizes (Reference: Evening Chronotype)",
+    align = c("l", "l", "r", "r", "c", "r", "r", "r", "r", "c", "c")
+  ) %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(
+    general = "β = regression coefficient; Log(OR) = log odds ratio; OR = Odds Ratio; Cohen's d = standardized mean difference. Effect size interpretation: d = 0.2 (small), 0.5 (medium), 0.8 (large); * p < .05, ** p < .01, *** p < .001",
+    general_title = "Note."
+  )
+```
+
+
+```{r}
+# VISUALIZATION (Means + Error Bars)
+plot_data_h1 <- data_wide %>%
+  select(chronotype, mdd_binary, aes_total, dars_total) %>%
+  pivot_longer(-chronotype, names_to = "Measure", values_to = "Score") %>%
+  mutate(Measure = recode(Measure, 
+                          "mdd_binary" = "MDD Rate", 
+                          "aes_total" = "Apathy", 
+                          "dars_total" = "Anhedonia"))
+```
+
+
+```{r}
+ggplot(plot_data_h1, aes(x = chronotype, y = Score, fill = chronotype)) +
+  stat_summary(fun = mean, geom = "bar", alpha = 1, width = 0.6) +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.2) +
+  facet_wrap(~Measure, scales = "free_y") +
+  scale_fill_viridis_d() +
+  labs(y = "Mean Score / Proportion", x = NULL) +
+  theme(
+    panel.spacing = unit(1.5, "lines"),
+    axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1)  
+  )
+
+ggsave("plot_data_h1.png", width = 8, height = 6, dpi = 600)
+
+
+```
+
+
+```{r}
+# Model Assumptions and Diagnostics
+
+# Check linearity assumption for continuous outcomes
+par(mfrow = c(1, 1))
+plot(h1_aes, main = "Apathy Model Diagnostics")
+plot(h1_dars, main = "Anhedonia Model Diagnostics")
+plot(h1_shaps, main = "Pleasure Model Diagnostics")
+par(mfrow = c(1, 1))
+
+# Normality tests for residuals
+shapiro_aes <- shapiro.test(residuals(h1_aes))
+shapiro_dars <- shapiro.test(residuals(h1_dars))
+shapiro_shaps <- shapiro.test(residuals(h1_shaps))
+
+# Homogeneity of variance
+levene_aes <- car::leveneTest(aes_total ~ chronotype, data = data_wide)
+levene_dars <- car::leveneTest(dars_total ~ chronotype, data = data_wide)
+levene_shaps <- car::leveneTest(shaps_pleasure ~ chronotype, data = data_wide)
+
+# Create diagnostics summary table
+diagnostics_table <- data.frame(
+  Model = c("Apathy (AES)", "Anhedonia (DARS)", "Pleasure (SHAPS)"),
+  Shapiro_W = c(shapiro_aes$statistic, shapiro_dars$statistic, shapiro_shaps$statistic),
+  Shapiro_p = c(shapiro_aes$p.value, shapiro_dars$p.value, shapiro_shaps$p.value),
+  Levene_F = c(levene_aes$`F value`[1], levene_dars$`F value`[1], levene_shaps$`F value`[1]),
+  Levene_p = c(levene_aes$`Pr(>F)`[1], levene_dars$`Pr(>F)`[1], levene_shaps$`Pr(>F)`[1])
+)
+
+kable(diagnostics_table, digits = 3,
+      col.names = c("Model", "Shapiro-Wilk W", "p", "Levene's F", "p"),
+      caption = "Table X: Model Assumption Tests") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "Shapiro-Wilk tests normality of residuals; Levene's test assesses homogeneity of variance. p > .05 indicates assumptions met.")
+```
+
+
+```{r}
+
+table_output <- kable(diagnostics_table, digits = 3,
+      col.names = c("Model", "Shapiro-Wilk W", "p", "Levene's F", "p"),
+      caption = "Table 1: Model Assumption Tests") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "Shapiro-Wilk tests normality of residuals; Levene's test assesses homogeneity of variance. p > .05 indicates assumptions met.")
+
+save_kable(table_output, "table_diagnostics.png")
+
+```
+
+
+
+```{r}
+# RAINCLOUD PLOTS - ONE FOR EACH OUTCOME
+
+library(ggplot2)
+library(ggdist)
+
+data_wide <- data_wide %>%
+  mutate(chronotype = factor(chronotype, 
+                             levels = c("evening", "intermediate", "morning"),
+                             labels = c("Evening", "Intermediate", "Morning")))
+
+chrono_colors <- c("Evening" = "#D32F2F", 
+                   "Intermediate" = "#7CB342", 
+                   "Morning" = "#1976D2")
+
+raincloud_theme <- theme_minimal(base_size = 14) +
+  theme(
+    plot.title = element_blank(),  
+    axis.title = element_text(size = 13, face = "bold"),
+    axis.text = element_text(size = 12, color = "black"),
+    legend.position = "none",
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    panel.border = element_rect(color = "black", fill = NA, linewidth = 0.8),
+    plot.background = element_rect(fill = "white", color = NA)
+  )
+
+# PLOT 1: MDD RISK
+p1_mdd <- ggplot(data_wide, aes(x = chronotype, y = mdd_binary, fill = chronotype)) +
+  geom_jitter(aes(color = chronotype), width = 0.15, alpha = 0.3, size = 1.8) +  # Colored points
+  stat_summary(fun = mean, geom = "crossbar", width = 0.3, 
+               color = "black", linewidth = 0.8, alpha = 0.8) +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.15, 
+               linewidth = 0.8, color = "black") +
+  scale_fill_manual(values = chrono_colors) +
+  scale_color_manual(values = chrono_colors) +
+  scale_y_continuous(breaks = c(0, 1), labels = c("No MDD", "MDD")) +
+  labs(x = "Chronotype", y = "Major Depressive Disorder") +
+  raincloud_theme
+
+
+# PLOT 2: APATHY (AES)
+p2_aes <- ggplot(data_wide, aes(x = chronotype, y = aes_total, fill = chronotype)) +
+  geom_violin(alpha = 0.5, trim = FALSE, color = "black", linewidth = 0.7) +
+  geom_boxplot(width = 0.2, alpha = 0.8, outlier.shape = NA, 
+               color = "black", linewidth = 0.7) +
+  geom_jitter(aes(color = chronotype), width = 0.12, alpha = 0.3, size = 1.2) +  # Colored points
+  scale_fill_manual(values = chrono_colors) +
+  scale_color_manual(values = chrono_colors) +
+  labs(x = "Chronotype", y = "AES Total Score") +
+  raincloud_theme
+
+
+# PLOT 3: ANHEDONIA (DARS)
+p3_dars <- ggplot(data_wide, aes(x = chronotype, y = dars_total, fill = chronotype)) +
+  geom_violin(alpha = 0.5, trim = FALSE, color = "black", linewidth = 0.7) +
+  geom_boxplot(width = 0.2, alpha = 0.8, outlier.shape = NA, 
+               color = "black", linewidth = 0.7) +
+  geom_jitter(aes(color = chronotype), width = 0.12, alpha = 0.3, size = 1.2) +
+  scale_fill_manual(values = chrono_colors) +
+  scale_color_manual(values = chrono_colors) +
+  labs(x = "Chronotype", y = "DARS Total Score") +
+  raincloud_theme
+
+# PLOT 4: PLEASURE (SHAPS)
+p4_shaps <- ggplot(data_wide, aes(x = chronotype, y = shaps_pleasure, fill = chronotype)) +
+  geom_violin(alpha = 0.5, trim = FALSE, color = "black", linewidth = 0.7) +
+  geom_boxplot(width = 0.2, alpha = 0.8, outlier.shape = NA, 
+               color = "black", linewidth = 0.7) +
+  geom_jitter(aes(color = chronotype), width = 0.12, alpha = 0.3, size = 1.2) +
+  scale_fill_manual(values = chrono_colors) +
+  scale_color_manual(values = chrono_colors) +
+  labs(x = "Chronotype", y = "SHAPS Pleasure Score") +
+  raincloud_theme
+
+ggsave("h1_plot1_mdd.png", plot = p1_mdd, width = 8, height = 6, dpi = 600, bg = "white")
+ggsave("h1_plot2_aes.png", plot = p2_aes, width = 8, height = 6, dpi = 600, bg = "white")
+ggsave("h1_plot3_dars.png", plot = p3_dars, width = 8, height = 6, dpi = 600, bg = "white")
+ggsave("h1_plot4_shaps.png", plot = p4_shaps, width = 8, height = 6, dpi = 600, bg = "white")
+
+# Combining into 2x2 grid 
+library(patchwork)
+combined_plot <- (p1_mdd | p2_aes) / (p3_dars | p4_shaps)
+
+ggsave("h1_combined_4plots.png", plot = combined_plot, 
+       width = 14, height = 10, dpi = 600, bg = "white")
+
+```
+
+```{r}
+# Descriptive analysis for H1
+data_wide %>%
+  select(aes_total, dars_total, shaps_pleasure, mdd_binary) %>%
+  summary()
+
+data_wide %>%
+  select(aes_total, dars_total, shaps_pleasure) %>%
+  psych::describe()
+```
+
+#H2
+```{r}
+# Descriptive Statistics: Task-Level Data
+
+# Overall acceptance rate
+overall_stats <- data_task %>%
+  summarise(
+    Total_Trials = n(),
+    N_Participants = n_distinct(ID),
+    Trials_per_Person = n() / n_distinct(ID),
+    Accept_Rate = round(mean(accept_binary, na.rm = TRUE) * 100, 1),
+    Difficulty_M = round(mean(difficulty_level, na.rm = TRUE), 2),
+    Difficulty_SD = round(sd(difficulty_level, na.rm = TRUE), 2),
+    Reward_M = round(mean(reward_points, na.rm = TRUE), 2),
+    Reward_SD = round(sd(reward_points, na.rm = TRUE), 2)
+  )
+```
+
+
+```{r}
+kable(overall_stats,
+      col.names = c("Total Trials", "N", "Trials/Person", "Accept Rate (%)", 
+                    "Difficulty M", "SD", "Reward M", "SD"),
+      caption = "Table X: Task Characteristics and Overall Acceptance Rate") %>%
+  kable_styling(full_width = FALSE)
+
+# Saving the FORMATTED TABLE 
+table2 <- kable(acceptance_by_condition,
+      caption = "Table X: Acceptance Rate (%) by Difficulty and Reward Levels",
+      align = "lrrrrr") %>%
+  kable_styling(full_width = FALSE) %>%
+  add_header_above(c("Difficulty Level" = 1, "Reward Points" = 5))
+
+save_kable(table2, "table_acceptance_by_condition.png", zoom = 2)
+
+table1 <- kable(overall_stats,
+      col.names = c("Total Trials", "N", "Trials/Person", "Accept Rate (%)", 
+                    "Difficulty M", "SD", "Reward M", "SD"),
+      caption = "Table X: Task Characteristics and Overall Acceptance Rate") %>%
+  kable_styling(full_width = FALSE)
+
+save_kable(table1, "table_overall_stats.png", zoom = 2) 
+
+# Acceptance rate by difficulty and reward levels
+acceptance_by_condition <- data_task %>%
+  group_by(difficulty_level, reward_points) %>%
+  summarise(
+    N_trials = n(),
+    Accept_Rate = round(mean(accept_binary, na.rm = TRUE) * 100, 1),
+    .groups = "drop"
+  ) %>%
+  pivot_wider(names_from = reward_points, 
+              values_from = Accept_Rate,
+              names_prefix = "Reward_")
+
+
+```
+
+
+```{r}
+kable(acceptance_by_condition,
+      caption = "Table X: Acceptance Rate (%) by Difficulty and Reward Levels",
+      align = "lrrrrr") %>%
+  kable_styling(full_width = FALSE) %>%
+  add_header_above(c("Difficulty Level" = 1, "Reward Points" = 5))
+
+save_kable(acceptance_by_condition, "table_acceptance_by_condition.png")
+```
+
+```{r}
+# HYPOTHESIS 2: EFFORT-REWARD TRADE-OFF IN DECISION-MAKING
+
+h2_model <- glmer(
+  accept_binary ~ difficulty_z * reward_z + (1 + difficulty_z + reward_z || ID), 
+  data = data_task, 
+  family = binomial,
+  control = glmerControl(optimizer = "bobyqa"))
+
+
+# Fixed Effects: Manual extraction to avoid encoding issues
+
+
+# Acquiring coefficients directly from model summary
+h2_summary <- summary(h2_model)
+h2_coefs <- as.data.frame(h2_summary$coefficients)
+h2_coefs$term <- rownames(h2_coefs)
+rownames(h2_coefs) <- NULL
+
+
+h2_ci <- confint(h2_model, parm = "beta_", method = "Wald")
+
+tidy_h2 <- data.frame(
+  term = c("Intercept", "Difficulty (z)", "Reward (z)", "Difficulty x Reward"),
+  estimate = h2_coefs$Estimate,
+  std.error = h2_coefs$`Std. Error`,
+  statistic = h2_coefs$`z value`,
+  p.value = h2_coefs$`Pr(>|z|)`,
+  OR = exp(h2_coefs$Estimate),
+  OR_CI_lower = exp(h2_ci[,1]),
+  OR_CI_upper = exp(h2_ci[,2]),
+  sig = ifelse(h2_coefs$`Pr(>|z|)` < 0.001, "***",
+               ifelse(h2_coefs$`Pr(>|z|)` < 0.01, "**",
+                      ifelse(h2_coefs$`Pr(>|z|)` < 0.05, "*", ""))),
+  stringsAsFactors = FALSE
+)
+
+
+table_h2 <- kable(tidy_h2, digits = 3,
+      col.names = c("Predictor", "b (log-odds)", "SE", "z", "p", "OR", 
+                    "OR Lower", "OR Upper", ""),
+      caption = "Fixed Effects for Task Acceptance Model",
+      align = "lrrrrrrrc", 
+      row.names = FALSE) %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "b = log-odds coefficient; OR = Odds Ratio. OR > 1 indicates increased odds of acceptance. * p < .05, ** p < .01, *** p < .001")
+
+
+table_h2
+
+save_kable(table_h2, "table_h2_fixed.png", zoom = 2)
+
+
+# Visualization: Interaction Plot
+
+agg_h2 <- data_task %>%
+  group_by(difficulty_level, reward_points) %>%
+  summarise(mean_accept = mean(accept_binary), .groups = 'drop')
+
+plot_h2 <- ggplot(agg_h2, aes(x = difficulty_level, y = mean_accept, 
+                               color = factor(reward_points))) +
+  geom_line(linewidth = 1.2) +  
+  geom_point(size = 3) +
+  scale_color_viridis_d(option = "turbo", name = "Reward Points") +
+  labs(y = "Probability of Acceptance", x = "Difficulty Level") +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "right")
+
+ggsave("plot_h2_interaction.png", plot = plot_h2, width = 8, height = 6, dpi = 600, bg = "white")
+
+```
+
+
+```{r}
+
+# Model Comparison: Test Interaction Significance
+
+# Fit reduced models
+h2_null <- glmer(accept_binary ~ 1 + (1 | ID), 
+                 data = data_task, family = binomial,
+                 control = glmerControl(optimizer = "bobyqa"))
+
+h2_main <- glmer(accept_binary ~ difficulty_z + reward_z + (1 + difficulty_z + reward_z || ID), 
+                 data = data_task, family = binomial,
+                 control = glmerControl(optimizer = "bobyqa"))
+
+h2_full <- h2_model  # Model with interaction
+
+# comparison table
+model_comparison_h2 <- data.frame(
+  Model = c("Null (Intercept only)", "Main Effects", "Full (+ Interaction)"),
+  AIC = c(AIC(h2_null), AIC(h2_main), AIC(h2_full)),
+  BIC = c(BIC(h2_null), BIC(h2_main), BIC(h2_full)),
+  LogLik = c(logLik(h2_null)[1], logLik(h2_main)[1], logLik(h2_full)[1]),
+  Deviance = c(deviance(h2_null), deviance(h2_main), deviance(h2_full)),
+  df = c(attr(logLik(h2_null), "df"), attr(logLik(h2_main), "df"), attr(logLik(h2_full), "df"))
+)
+
+kable(model_comparison_h2, digits = 2,
+      caption = "Table X: Model Comparison for H2",
+      align = "lrrrrr") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "Lower AIC/BIC indicates better fit. Full model selected for hypothesis testing.")
+
+# Likelihood ratio tests
+lrt_main_vs_null <- anova(h2_null, h2_main)
+lrt_full_vs_main <- anova(h2_main, h2_full)
+
+message("Main effects vs. Null: χ²(", lrt_main_vs_null$Df[2], ") = ", 
+        round(lrt_main_vs_null$Chisq[2], 2), ", p ", 
+        ifelse(lrt_main_vs_null$`Pr(>Chisq)`[2] < .001, "< .001", 
+               paste("=", round(lrt_main_vs_null$`Pr(>Chisq)`[2], 3))))
+
+message("Interaction vs. Main: χ²(", lrt_full_vs_main$Df[2], ") = ", 
+        round(lrt_full_vs_main$Chisq[2], 2), ", p ", 
+        ifelse(lrt_full_vs_main$`Pr(>Chisq)`[2] < .001, "< .001", 
+               paste("=", round(lrt_full_vs_main$`Pr(>Chisq)`[2], 3))))
+
+```
+
+```{r}
+# Model Diagnostics and Random Effects Summary
+
+# Extract random effects variances
+re_variance <- as.data.frame(VarCorr(h2_model))
+
+kable(re_variance %>% select(grp, var1, vcov, sdcor),
+      digits = 3,
+      col.names = c("Grouping", "Parameter", "Variance", "SD"),
+      caption = "Table X: Random Effects Variance Components") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "Large variance indicates substantial individual differences in that parameter.")
+
+
+# Proportion of variance due to between-person differences
+variance_intercept <- re_variance %>% 
+  filter(grp == "ID" & var1 == "(Intercept)") %>% 
+  pull(vcov)
+
+# For binary logistic, residual variance
+icc <- variance_intercept / (variance_intercept + 3.29)
+
+message(sprintf("ICC = %.3f (%.1f%% of variance is between-person)", icc, icc * 100))
+
+# Check for singularity (overfitted random effects)
+if (isSingular(h2_model)) {
+  warning("Model is singular - random effects may be overfitted. Consider simplifying random structure.")
+}
+
+```
+
+```{r}
+
+# Simple Slopes: Difficulty Effect at Different Reward Levels
+# 
+
+library(emmeans)
+
+# Test difficulty effect at low (-1 SD), mean (0), and high (+1 SD) reward
+emm_h2 <- emtrends(h2_model, ~ reward_z, var = "difficulty_z", 
+                   at = list(reward_z = c(-1, 0, 1)))
+
+simple_slopes_h2 <- summary(emm_h2, infer = TRUE) %>%
+  as.data.frame() %>%
+  mutate(
+    Reward_Level = case_when(
+      reward_z == -1 ~ "Low (-1 SD)",
+      reward_z == 0 ~ "Mean (0)",
+      reward_z == 1 ~ "High (+1 SD)"
+    ),
+    OR = exp(difficulty_z.trend),
+    CI_95 = sprintf("[%.3f, %.3f]", asymp.LCL, asymp.UCL)
+  ) %>%
+  select(Reward_Level, difficulty_z.trend, SE, z.ratio, OR, CI_95, p.value)
+
+
+
+kable(simple_slopes_h2, digits = 3,
+      col.names = c("Reward Level", "Difficulty Slope (β)", "SE", "OR", "95% CI", "z", "p"),
+      caption = "Table X: Simple Slopes - Effect of Difficulty at Different Reward Levels",
+      align = "lrrrrcr") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "Negative slopes indicate difficulty reduces acceptance. Interaction supported if slopes differ significantly across reward levels.")
+
+# Test pairwise differences between slopes
+slopes_contrast <- pairs(emm_h2)
+message("\nPairwise Slope Comparisons:")
+print(summary(slopes_contrast))
+
+```
+
+
+#H3
+```{r}
+# HYPOTHESIS 3: CHRONOTYPE × TESTING TIME ON REWARD/DIFFICULTY SENSITIVITY
+
+
+# 4-WAY INTERACTION MODEL WITH RANDOM SLOPES
+
+
+library(lme4)
+library(broom.mixed)
+library(emmeans)
+library(ggplot2)
+library(dplyr)
+library(kableExtra)
+
+
+# DATA PREPARATION
+
+
+# Filter for morning and evening only
+data_sub <- data_task %>% 
+  filter(chronotype %in% c("morning", "evening")) %>%
+  mutate(
+    chronotype = droplevels(chronotype),
+    chronotype_chron = if_else(chronotype == "evening", 1, 0),
+    chronotype_time = if_else(testing_time == "evening", 1, 0)
+  )
+h3_sample_stats <- data_sub %>%
+  group_by(chronotype, testing_time) %>%
+  summarise(
+    N_participants = n_distinct(ID),
+    N_trials = n(),
+    Accept_Rate = round(mean(accept_binary) * 100, 1),
+    .groups = "drop"
+  )
+```
+
+
+```{r}
+kable(h3_sample_stats,
+      col.names = c("Chronotype", "Testing Time", "N", "Trials", "Accept Rate (%)"),
+      caption = "Table X: Sample Composition for H3 (Morning vs. Evening Chronotypes Only)") %>%
+  kable_styling(full_width = FALSE)
+
+table_h3_sample <- kable(h3_sample_stats,
+      col.names = c("Chronotype", "Testing Time", "N", "Trials", "Accept Rate (%)"),
+      caption = "Sample Composition for H3 (Morning vs. Evening Chronotypes Only)") %>%
+  kable_styling(full_width = FALSE)
+
+save_kable(table_h3_sample, "table_h3_sample.png", zoom = 2)
+
+# MODEL 1: 4-WAY WITH RANDOM INTERCEPTS
+
+
+h3_4way_intercept <- glmer(
+  accept_binary ~ difficulty_z * reward_z * chronotype_chron * chronotype_time + (1 | ID),
+  data = data_sub,
+  family = binomial,
+  control = glmerControl(optimizer = "bobyqa", optCtrl = list(maxfun = 1e6)))
+
+
+# MODEL 2: 4-WAY WITH RANDOM SLOPES (ATTEMPT 1 - UNCORRELATED)
+
+
+
+
+h3_4way_rs1 <- tryCatch({
+  glmer(
+    accept_binary ~ difficulty_z * reward_z * chronotype_chron * chronotype_time + 
+                    (1 + difficulty_z + reward_z || ID),
+    data = data_sub,
+    family = binomial,
+    control = glmerControl(optimizer = "bobyqa", optCtrl = list(maxfun = 2e6))
+  )
+}, error = function(e) {
+  return(NULL)
+})
+
+# MODEL 3: 4-WAY WITH RANDOM SLOPE (DIFFICULTY ONLY)
+
+
+
+h3_4way_rs2 <- tryCatch({
+  glmer(
+    accept_binary ~ difficulty_z * reward_z * chronotype_chron * chronotype_time + 
+                    (1 + difficulty_z | ID),
+    data = data_sub,
+    family = binomial,
+    control = glmerControl(optimizer = "bobyqa", optCtrl = list(maxfun = 2e6))
+  )
+}, error = function(e) {
+  return(NULL)
+})
+
+
+# MODEL SELECTION
+
+
+models_list <- list(
+  "Random Intercepts" = h3_4way_intercept
+)
+if (!is.null(h3_4way_rs1)) models_list[["Random Slopes (||)"]] <- h3_4way_rs1
+if (!is.null(h3_4way_rs2)) models_list[["Random Slope (Difficulty)"]] <- h3_4way_rs2
+
+# comparison table
+model_comparison <- data.frame(
+  Model = names(models_list),
+  AIC = sapply(models_list, AIC),
+  BIC = sapply(models_list, BIC),
+  LogLik = sapply(models_list, function(m) logLik(m)[1]),
+  df = sapply(models_list, function(m) attr(logLik(m), "df"))
+)
+
+
+table_h3_models <- kable(model_comparison, digits = 2,
+      col.names = c("Model", "AIC", "BIC", "Log-Likelihood", "df"),
+      caption = "Model Comparison for Random Effects Structure") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "Lower AIC/BIC indicates better fit. Best model used for hypothesis testing.")
+
+save_kable(table_h3_models, "table_h3_models.png", zoom = 2)
+# Select best model
+best_model_name <- names(models_list)[which.min(model_comparison$AIC)]
+final_model <- models_list[[best_model_name]]
+
+
+
+# Fixed Effects Table
+
+# TABLE: Fixed Effects 
+h3_fixed_clean <- tidy(final_model, effects = "fixed", conf.int = TRUE) %>%
+  mutate(
+    OR = exp(estimate),
+    sig = case_when(
+      p.value < 0.001 ~ "***",
+      p.value < 0.01 ~ "**",
+      p.value < 0.05 ~ "*",
+      TRUE ~ ""
+    ),
+    term = gsub(":", " x ", term),  
+    term = gsub("\\(Intercept\\)", "Intercept", term),
+    term = gsub("difficulty_z", "Difficulty", term),
+    term = gsub("reward_z", "Reward", term),
+    term = gsub("chronotype_chron", "Chronotype (Evening)", term),
+    term = gsub("chronotype_time", "Testing Time (Evening)", term)
+  ) %>%
+  select(term, estimate, std.error, statistic, p.value, OR, sig)
+
+table_h3_fixed <- kable(h3_fixed_clean, digits = 3,
+      col.names = c("Predictor", "b", "SE", "z", "p", "OR", ""),
+      caption = "Fixed Effects for 4-Way Interaction Model") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "4-way interaction: Difficulty x Reward x Chronotype x Testing Time. * p < .05, ** p < .01, *** p < .001")
+
+h3_fixed_clean <- tidy(final_model, effects = "fixed", conf.int = TRUE) %>%
+  mutate(
+    OR = exp(estimate),
+    sig = case_when(
+      p.value < 0.001 ~ "***",
+      p.value < 0.01 ~ "**",
+      p.value < 0.05 ~ "*",
+      TRUE ~ ""
+    ),
+    term = gsub(":", " x ", term),  # Replace : with x
+    term = gsub("\\(Intercept\\)", "Intercept", term),
+    term = gsub("difficulty_z", "Difficulty", term),
+    term = gsub("reward_z", "Reward", term),
+    term = gsub("chronotype_chron", "Chronotype (Evening)", term),
+    term = gsub("chronotype_time", "Testing Time (Evening)", term)
+  ) %>%
+  select(term, estimate, std.error, statistic, p.value, OR, sig)
+```
+
+```{r}
+table_h3_fixed <- kable(h3_fixed_clean, digits = 3,
+      col.names = c("Predictor", "b", "SE", "z", "p", "OR", ""),
+      caption = "Fixed Effects for 4-Way Interaction Model") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "4-way interaction: Difficulty x Reward x Chronotype x Testing Time. * p < .05, ** p < .01, *** p < .001")
+
+save_kable(table_h3_fixed, "table_h3_fixed.png", zoom = 2)
+```
+
+
+```{r}
+# SIMPLE SLOPES ANALYSIS
+
+
+# Difficulty sensitivity
+emm_difficulty <- emtrends(final_model, 
+                           ~ chronotype_chron * chronotype_time, 
+                           var = "difficulty_z")
+
+
+# Reward sensitivity
+emm_reward <- emtrends(final_model, 
+                       ~ chronotype_chron * chronotype_time, 
+                       var = "reward_z")
+
+
+
+# Create slopes table
+difficulty_slopes <- summary(emm_difficulty) %>% 
+  as.data.frame() %>%
+  mutate(
+    Outcome = "Difficulty", 
+    Group = case_when(
+      chronotype_chron == 0 & chronotype_time == 0 ~ "Morning Type, Morning Test",
+      chronotype_chron == 0 & chronotype_time == 1 ~ "Morning Type, Evening Test",
+      chronotype_chron == 1 & chronotype_time == 0 ~ "Evening Type, Morning Test",
+      chronotype_chron == 1 & chronotype_time == 1 ~ "Evening Type, Evening Test"
+    ),
+    Slope = difficulty_z.trend,
+    CI_95 = sprintf("[%.2f, %.2f]", asymp.LCL, asymp.UCL)
+  ) %>%
+  select(Outcome, Group, Slope, SE, CI_95)
+
+reward_slopes <- summary(emm_reward) %>% 
+  as.data.frame() %>%
+  mutate(
+    Outcome = "Reward", 
+    Group = case_when(
+      chronotype_chron == 0 & chronotype_time == 0 ~ "Morning Type, Morning Test",
+      chronotype_chron == 0 & chronotype_time == 1 ~ "Morning Type, Evening Test",
+      chronotype_chron == 1 & chronotype_time == 0 ~ "Evening Type, Morning Test",
+      chronotype_chron == 1 & chronotype_time == 1 ~ "Evening Type, Evening Test"
+    ),
+    Slope = reward_z.trend,
+    CI_95 = sprintf("[%.2f, %.2f]", asymp.LCL, asymp.UCL)
+  ) %>%
+  select(Outcome, Group, Slope, SE, CI_95)
+
+slopes_table <- bind_rows(difficulty_slopes, reward_slopes)
+
+print(kable(slopes_table, digits = 3,
+            caption = "Table: Simple Slopes by Group",
+            col.names = c("Predictor", "Group", "Slope (Log-Odds)", "SE", "95% CI")) %>%
+        kable_styling(full_width = FALSE) %>%
+        pack_rows("Difficulty Sensitivity", 1, 4) %>%
+        pack_rows("Reward Sensitivity", 5, 8))
+
+table_h3_slopes <- kable(slopes_table, digits = 3,
+            caption = "Simple Slopes by Group",
+            col.names = c("Predictor", "Group", "Slope (Log-Odds)", "SE", "95% CI")) %>%
+        kable_styling(full_width = FALSE) %>%
+        pack_rows("Difficulty Sensitivity", 1, 4) %>%
+        pack_rows("Reward Sensitivity", 5, 8)
+
+save_kable(table_h3_slopes, "table_h3_slopes.png", zoom = 2)
+# HYPOTHESIS INTERPRETATION
+
+
+# Extract key slopes
+morning_morning_diff <- difficulty_slopes %>% filter(Group == "Morning Type, Morning Test") %>% pull(Slope)
+evening_morning_diff <- difficulty_slopes %>% filter(Group == "Evening Type, Morning Test") %>% pull(Slope)
+morning_morning_rew <- reward_slopes %>% filter(Group == "Morning Type, Morning Test") %>% pull(Slope)
+evening_morning_rew <- reward_slopes %>% filter(Group == "Evening Type, Morning Test") %>% pull(Slope)
+
+
+
+# VISUALIZATION
+
+# Predicted probabilities for difficulty
+pred_data <- expand.grid(
+  difficulty_z = seq(-2, 2, 0.1),
+  reward_z = 0,
+  chronotype_chron = c(0, 1),
+  chronotype_time = c(0, 1)
+) %>%
+  mutate(
+    Chronotype = factor(chronotype_chron, levels = c(0, 1), labels = c("Morning", "Evening")),
+    Testing_Time = factor(chronotype_time, levels = c(0, 1), labels = c("Morning Test", "Evening Test"))
+  )
+
+pred_data$pred <- predict(final_model, newdata = pred_data, type = "response", re.form = NA)
+
+plot_h3_clean <- ggplot(pred_data, aes(x = difficulty_z, y = pred, 
+                                  color = Chronotype, linetype = Testing_Time)) +
+  geom_line(linewidth = 1.2) +
+  scale_color_manual(values = c("Morning" = "#2980b9", "Evening" = "#e74c3c")) +
+  scale_linetype_manual(values = c("Morning Test" = "solid", "Evening Test" = "dashed")) +
+  labs(x = "Difficulty (z-scored)",
+       y = "Predicted Acceptance Probability",
+       color = "Chronotype",
+       linetype = "Testing Time") +
+  theme_minimal(base_size = 14) +
+  theme(
+    axis.title = element_text(size = 13, face = "bold"),
+    legend.position = "right",
+    panel.border = element_rect(color = "black", fill = NA, linewidth = 0.8)
+  )
+
+ggsave("plot_h3_interaction.png", plot = plot_h3_clean, width = 10, height = 6, dpi = 600, bg = "white")
+
+print(plot_h3)
+
+```
+
+```{r}
+
+# Test Significance of Slope Differences
+
+# Pairwise comparisons of difficulty slopes
+difficulty_contrast <- pairs(emm_difficulty)
+reward_contrast <- pairs(emm_reward)
+
+# Show only contrasts involving chronotype differences at morning testing
+key_contrasts <- bind_rows(
+  summary(difficulty_contrast) %>% 
+    as.data.frame() %>%
+    filter(str_detect(contrast, "0,0.*1,0|1,0.*0,0")) %>%
+    mutate(Outcome = "Difficulty"),
+  summary(reward_contrast) %>% 
+    as.data.frame() %>%
+    filter(str_detect(contrast, "0,0.*1,0|1,0.*0,0")) %>%
+    mutate(Outcome = "Reward")
+) %>%
+  select(Outcome, contrast, estimate, SE, z.ratio, p.value)
+
+kable(key_contrasts, digits = 3,
+      col.names = c("Outcome", "Contrast", "Difference", "SE", "z", "p"),
+      caption = "Table X: Key Slope Contrasts - Morning vs. Evening Chronotype at Morning Testing") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "Tests whether evening chronotypes show different sensitivity to difficulty/reward when tested in the morning.")
+
+
+
+```
+
+#H4
+
+```{r}
+# HYPOTHESIS 4: TRANS-DIAGNOSTIC DEPRESSION MODEL
+
+
+library(lavaan)
+library(semTools)
+library(semPlot)
+library(knitr)
+library(tidyverse)
+
+
+# DATA PREPARATION
+aes_items <- paste0("aes_item_", 1:18)
+dars_items <- c(
+  paste0("dars_item_hobbies_", 1:4),
+  paste0("dars_item_food_drink_", 5:8),
+  paste0("dars_item_social_", 9:12),
+  paste0("dars_item_sensory_", 13:17)
+)
+shaps_items <- paste0("shaps_item_", 1:14)
+meq_items <- paste0("meq_item_", 1:19)
+
+# REVERSE MEQ ITEMS 
+
+# 1. Reverse SHAPS so high scores = more pleasure (matching DARS)
+# 2. Reverse MEQ so high scores = more EVENINGNESS (original = morningness)
+
+data_sem <- data_wide %>%
+  mutate(across(all_of(shaps_items), ~ 3 - .)) %>%      # Reverse SHAPS
+  mutate(across(all_of(meq_items), ~ 5 - .)) %>%         # Reverse MEQ (assuming 1-4 scale)
+  select(all_of(c(aes_items, dars_items, meq_items, shaps_items)))
+
+# Check for missing data
+missing_check <- data_sem %>%
+  summarise(across(everything(), ~sum(is.na(.)))) %>%
+  pivot_longer(everything(), names_to = "variable", values_to = "n_missing") %>%
+  filter(n_missing > 0)
+
+
+# Standardize all variables
+data_sem_scaled <- data_sem %>%
+  scale() %>%
+  as.data.frame()
+
+
+# Construct Correlations (Preliminary Check)
+
+
+construct_cors <- data_wide %>%
+  select(aes_total, dars_total, shaps_total, meq_total) %>%
+  mutate(
+    shaps_reversed = 42 - shaps_total,
+    meq_reversed = 86 - meq_total
+  ) %>%
+  select(Apathy = aes_total, Anhedonia = dars_total, 
+         Eveningness = meq_reversed, Pleasure = shaps_reversed) %>%
+  cor(use = "pairwise.complete.obs")
+
+kable(construct_cors, digits = 3,
+      caption = "Table X: Zero-Order Correlations Between Constructs") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "MEQ reversed so higher scores = greater eveningness. SHAPS reversed so higher = more pleasure capacity.")
+
+
+# ITEM PARCELING (Reduce Model Complexity)
+
+
+# AES parcels (18 items -> 3 parcels of 6 items each)
+data_sem_parcels <- data_sem %>%
+  mutate(
+    aes_parcel_1 = rowMeans(select(., aes_item_1:aes_item_6)),
+    aes_parcel_2 = rowMeans(select(., aes_item_7:aes_item_12)),
+    aes_parcel_3 = rowMeans(select(., aes_item_13:aes_item_18)),
+
+    # Anhedonia parcels: Combine DARS + SHAPS (31 items total)
+    # Split into 3 balanced parcels
+    anhd_parcel_1 = rowMeans(select(., c(dars_item_hobbies_1:dars_item_hobbies_4, 
+                                          dars_item_food_drink_5:dars_item_food_drink_8,
+                                          shaps_item_1:shaps_item_3))),
+    anhd_parcel_2 = rowMeans(select(., c(dars_item_social_9:dars_item_social_12,
+                                          dars_item_sensory_13:dars_item_sensory_17,
+                                          shaps_item_4:shaps_item_8))),
+    anhd_parcel_3 = rowMeans(select(., shaps_item_9:shaps_item_14)),
+
+    # MEQ parcels (19 items -> 3 parcels) - NOW REVERSED TO EVENINGNESS
+    meq_parcel_1 = rowMeans(select(., meq_item_1:meq_item_7)),
+    meq_parcel_2 = rowMeans(select(., meq_item_8:meq_item_13)),
+    meq_parcel_3 = rowMeans(select(., meq_item_14:meq_item_19))
+  ) %>%
+  select(starts_with(c("aes_parcel", "anhd_parcel", "meq_parcel"))) %>%
+  scale() %>%
+  as.data.frame()
+
+
+
+#  MODEL SPECIFICATION
+
+
+# Model 1: Baseline CFA (Correlated Factors - No Higher Order)
+model_1_cfa <- "
+  # First-order factors
+  Apathy      =~ aes_parcel_1 + aes_parcel_2 + aes_parcel_3
+  Anhedonia   =~ anhd_parcel_1 + anhd_parcel_2 + anhd_parcel_3
+  Eveningness =~ meq_parcel_1 + meq_parcel_2 + meq_parcel_3
+
+  # Allow factors to correlate freely
+  Apathy ~~ Anhedonia
+  Apathy ~~ Eveningness
+  Anhedonia ~~ Eveningness
+"
+
+# Model 2: Higher-Order Depression (H4 Hypothesis)
+# All three factors load on Depression
+model_2_higher_full <- "
+  # First-order factors
+  Apathy      =~ aes_parcel_1 + aes_parcel_2 + aes_parcel_3
+  Anhedonia   =~ anhd_parcel_1 + anhd_parcel_2 + anhd_parcel_3
+  Eveningness =~ meq_parcel_1 + meq_parcel_2 + meq_parcel_3
+
+  # Higher-order Depression factor
+  Depression =~ Apathy + Anhedonia + Eveningness
+"
+
+# Model 3: Modified Higher-Order (Apathy + Anhedonia only)
+# This tests if eveningness is the problem
+model_3_higher_modified <- "
+  # First-order factors
+  Apathy      =~ aes_parcel_1 + aes_parcel_2 + aes_parcel_3
+  Anhedonia   =~ anhd_parcel_1 + anhd_parcel_2 + anhd_parcel_3
+  Eveningness =~ meq_parcel_1 + meq_parcel_2 + meq_parcel_3
+
+  # Higher-order Depression (without eveningness)
+  Depression =~ Apathy + Anhedonia
+
+  # Eveningness separate
+  Eveningness ~~ Depression
+  Apathy ~~ 0*Eveningness
+  Anhedonia ~~ 0*Eveningness
+"
+
+# Model 4: Independent Constructs (Orthogonal)
+model_4_independent <- "
+  # First-order factors
+  Apathy      =~ aes_parcel_1 + aes_parcel_2 + aes_parcel_3
+  Anhedonia   =~ anhd_parcel_1 + anhd_parcel_2 + anhd_parcel_3
+  Eveningness =~ meq_parcel_1 + meq_parcel_2 + meq_parcel_3
+
+  # Constrain correlations to zero (independence)
+  Apathy ~~ 0*Anhedonia
+  Apathy ~~ 0*Eveningness
+  Anhedonia ~~ 0*Eveningness
+"
+
+
+# MODEL FITTING
+
+# Fit all models with robust estimator
+fit_1_cfa <- sem(model_1_cfa, data = data_sem_parcels, 
+                 std.lv = TRUE, estimator = "MLR")
+
+fit_2_higher_full <- try(sem(model_2_higher_full, data = data_sem_parcels,
+                              std.lv = TRUE, estimator = "MLR"), silent = TRUE)
+
+fit_3_higher_modified <- try(sem(model_3_higher_modified, data = data_sem_parcels,
+                                 std.lv = TRUE, estimator = "MLR"), silent = TRUE)
+
+fit_4_independent <- sem(model_4_independent, data = data_sem_parcels,
+                        std.lv = TRUE, estimator = "MLR")
+
+# Check convergence
+converged <- list(
+  CFA = lavInspect(fit_1_cfa, "converged"),
+  HigherOrder_Full = !inherits(fit_2_higher_full, "try-error") && 
+                     lavInspect(fit_2_higher_full, "converged"),
+  HigherOrder_Modified = !inherits(fit_3_higher_modified, "try-error") && 
+                         lavInspect(fit_3_higher_modified, "converged"),
+  Independent = lavInspect(fit_4_independent, "converged")
+)
+
+
+print(unlist(converged))
+
+
+# MODEL COMPARISON
+
+
+# Extract fit indices
+get_fit_indices <- function(fit_object, model_name) {
+  if(inherits(fit_object, "try-error") || !lavInspect(fit_object, "converged")) {
+    return(data.frame(
+      Model = model_name,
+      ChiSq = NA, df = NA, CFI = NA, TLI = NA, 
+      RMSEA = NA, SRMR = NA, AIC = NA, BIC = NA,
+      Status = "Failed/Non-convergent"
+    ))
+  }
+
+  fm <- fitMeasures(fit_object)
+  data.frame(
+    Model = model_name,
+    ChiSq = round(fm["chisq"], 2),
+    df = fm["df"],
+    CFI = round(fm["cfi"], 3),
+    TLI = round(fm["tli"], 3),
+    RMSEA = round(fm["rmsea"], 3),
+    SRMR = round(fm["srmr"], 3),
+    AIC = round(fm["aic"], 1),
+    BIC = round(fm["bic"], 1),
+    Status = "Converged"
+  )
+}
+
+fit_table <- bind_rows(
+  get_fit_indices(fit_1_cfa, "1. Correlated Factors (Baseline)"),
+  get_fit_indices(fit_2_higher_full, "2. Higher-Order Full (H4)"),
+  get_fit_indices(fit_3_higher_modified, "3. Higher-Order Modified"),
+  get_fit_indices(fit_4_independent, "4. Independent Factors")
+)
+```
+
+
+```{r}
+# Model Fit Comparison Table
+
+
+kable(fit_table,
+      caption = "Table X: Model Fit Indices for Competing H4 Models",
+      align = "lrrrrrrrrl") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "Fit criteria: CFI/TLI > 0.95 (excellent), > 0.90 (acceptable); RMSEA < 0.06 (excellent), < 0.08 (acceptable); SRMR < 0.08 (good). Lower AIC/BIC indicates better fit.")
+```
+
+
+```{r}
+# NESTED MODEL TESTS (if models converged)
+
+
+if(converged$HigherOrder_Full) {
+  comparison_full <- anova(fit_1_cfa, fit_2_higher_full)
+  
+  kable(comparison_full, digits = 3,
+        caption = "Table X: Nested Model Test - CFA vs. Higher-Order Full Model") %>%
+    kable_styling(full_width = FALSE)
+}
+
+if(converged$HigherOrder_Modified) {
+  comparison_mod <- anova(fit_1_cfa, fit_3_higher_modified)
+  
+  kable(comparison_mod, digits = 3,
+        caption = "Table X: Nested Model Test - CFA vs. Modified Higher-Order Model") %>%
+    kable_styling(full_width = FALSE)
+}
+```
+
+
+```{r}
+
+# PARAMETER ESTIMATES
+
+
+
+# Parameter Estimates: Baseline CFA Model
+
+# Factor loadings table
+cfa_loadings <- standardizedSolution(fit_1_cfa) %>%
+  filter(op == "=~") %>%
+  select(Factor = lhs, Indicator = rhs, Loading = est.std, SE = se, Z = z, p = pvalue) %>%
+  mutate(sig = case_when(
+    p < 0.001 ~ "***",
+    p < 0.01 ~ "**",
+    p < 0.05 ~ "*",
+    TRUE ~ ""
+  ))
+
+kable(cfa_loadings, digits = 3,
+      col.names = c("Factor", "Parcel", "Std. Loading", "SE", "z", "p", ""),
+      caption = "Table X: Standardized Factor Loadings (Baseline CFA)") %>%
+  kable_styling(full_width = FALSE) %>%
+  pack_rows("Apathy", 1, 3) %>%
+  pack_rows("Anhedonia", 4, 6) %>%
+  pack_rows("Eveningness", 7, 9) %>%
+  footnote(general = "* p < .05, ** p < .01, *** p < .001")
+
+# Factor correlations
+factor_cors <- lavInspect(fit_1_cfa, "cor.lv")
+
+kable(factor_cors, digits = 3,
+      caption = "Table X: Latent Factor Correlations (Baseline CFA)") %>%
+  kable_styling(full_width = FALSE)
+
+# Higher-order loadings (if converged)
+if(converged$HigherOrder_Full) {
+  ho_params <- standardizedSolution(fit_2_higher_full) %>%
+    filter(op == "=~" & lhs == "Depression") %>%
+    select(rhs, est.std, se, z, pvalue) %>%
+    mutate(sig = case_when(
+      pvalue < 0.001 ~ "***",
+      pvalue < 0.01 ~ "**",
+      pvalue < 0.05 ~ "*",
+      TRUE ~ ""
+    ))
+  
+  kable(ho_params, digits = 3,
+        col.names = c("First-Order Factor", "Std. Loading", "SE", "z", "p", ""),
+        caption = "Table X: Higher-Order Factor Loadings on Depression") %>%
+    kable_styling(full_width = FALSE) %>%
+    footnote(general = "Standardized loadings of Apathy, Anhedonia, and Eveningness on transdiagnostic Depression factor.")
+}
+
+
+# Model Diagnostics
+
+
+# Modification indices (suggest model improvements)
+mi <- modindices(fit_1_cfa, sort = TRUE, maximum.number = 10)
+
+kable(mi[1:10, c("lhs", "op", "rhs", "mi", "epc")], digits = 2,
+      col.names = c("LHS", "Op", "RHS", "MI", "EPC"),
+      caption = "Table X: Top 10 Modification Indices (Baseline CFA)") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "MI > 10 suggests substantial improvement if parameter is freed. EPC = Expected Parameter Change.")
+
+```
+```{r}
+
+# EXPORTING ALL H4 TABLES
+
+# TABLE : Construct Correlations
+table_h4_cors <- kable(construct_cors, digits = 3,
+      caption = "Zero-Order Correlations Between Constructs") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "MEQ reversed so higher scores = greater eveningness. SHAPS reversed so higher = more pleasure capacity.")
+
+save_kable(table_h4_cors, "table_h4_cors.png", zoom = 2)
+
+# TABLE : Model Fit Comparison
+table_h4_fit <- kable(fit_table,
+      caption = "Model Fit Indices for Competing H4 Models",
+      align = "lrrrrrrrrl") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "Fit criteria: CFI/TLI > 0.95 (excellent), > 0.90 (acceptable); RMSEA < 0.06 (excellent), < 0.08 (acceptable); SRMR < 0.08 (good). Lower AIC/BIC indicates better fit.")
+
+save_kable(table_h4_fit, "table_h4_fit.png", zoom = 2)
+
+# TABLES: Nested Model Tests (conditional)
+if(converged$HigherOrder_Full) {
+  comparison_full <- anova(fit_1_cfa, fit_2_higher_full)
+  
+  table_h4_nested_full <- kable(comparison_full, digits = 3,
+        caption = "Nested Model Test - CFA vs. Higher-Order Full Model") %>%
+    kable_styling(full_width = FALSE)
+  
+  save_kable(table_h4_nested_full, "table_h4_nested_full.png", zoom = 2)
+}
+
+if(converged$HigherOrder_Modified) {
+  comparison_mod <- anova(fit_1_cfa, fit_3_higher_modified)
+  
+  table_h4_nested_mod <- kable(comparison_mod, digits = 3,
+        caption = "Nested Model Test - CFA vs. Modified Higher-Order Model") %>%
+    kable_styling(full_width = FALSE)
+  
+  save_kable(table_h4_nested_mod, "table_h4_nested_mod.png", zoom = 2)
+}
+
+# TABLE : Factor Loadings
+table_h4_loadings <- kable(cfa_loadings, digits = 3,
+      col.names = c("Factor", "Parcel", "Std. Loading", "SE", "z", "p", ""),
+      caption = "Standardized Factor Loadings (Baseline CFA)") %>%
+  kable_styling(full_width = FALSE) %>%
+  pack_rows("Apathy", 1, 3) %>%
+  pack_rows("Anhedonia", 4, 6) %>%
+  pack_rows("Eveningness", 7, 9) %>%
+  footnote(general = "* p < .05, ** p < .01, *** p < .001")
+
+save_kable(table_h4_loadings, "table_h4_loadings.png", zoom = 2)
+
+# TABLE : Factor Correlations
+table_h4_factor_cors <- kable(factor_cors, digits = 3,
+      caption = "Latent Factor Correlations (Baseline CFA)") %>%
+  kable_styling(full_width = FALSE)
+
+save_kable(table_h4_factor_cors, "table_h4_factor_cors.png", zoom = 2)
+
+# TABLE : Higher-Order Loadings (conditional)
+if(converged$HigherOrder_Full) {
+  ho_params <- standardizedSolution(fit_2_higher_full) %>%
+    filter(op == "=~" & lhs == "Depression") %>%
+    select(rhs, est.std, se, z, pvalue) %>%
+    mutate(sig = case_when(
+      pvalue < 0.001 ~ "***",
+      pvalue < 0.01 ~ "**",
+      pvalue < 0.05 ~ "*",
+      TRUE ~ ""
+    ))
+  
+  table_h4_ho <- kable(ho_params, digits = 3,
+        col.names = c("First-Order Factor", "Std. Loading", "SE", "z", "p", ""),
+        caption = "Higher-Order Factor Loadings on Depression") %>%
+    kable_styling(full_width = FALSE) %>%
+    footnote(general = "Standardized loadings of Apathy, Anhedonia, and Eveningness on transdiagnostic Depression factor.")
+  
+  save_kable(table_h4_ho, "table_h4_higher_order.png", zoom = 2)
+}
+
+# TABLE : Modification Indices
+table_h4_mi <- kable(mi[1:10, c("lhs", "op", "rhs", "mi", "epc")], digits = 2,
+      col.names = c("LHS", "Op", "RHS", "MI", "EPC"),
+      caption = "Top 10 Modification Indices (Baseline CFA)") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "MI > 10 suggests substantial improvement if parameter is freed. EPC = Expected Parameter Change.")
+
+save_kable(table_h4_mi, "table_h4_mi.png", zoom = 2)
+
+```
+
+#H4 semplot
+
+```{r eval=FALSE, include=FALSE}
+
+# H4 MODEL COMPARISON PLOT
+
+
+library(semPlot)
+
+# High-resolution combined plot
+png("figure_h4_model_comparison_final.png", width = 2400, height = 1200, res = 300, bg = "white")
+
+par(mfrow = c(1, 2), mar = c(3, 1, 4, 1))
+
+# PANEL A: Baseline CFA 
+semPaths(fit_1_cfa,
+         what = "std",
+         layout = "tree2",
+         
+         # Labels and parameters
+         edge.label.cex = 1.3,
+         edge.label.position = 0.5,
+         
+         # Sizes
+         sizeMan = 7,
+         sizeLat = 11,
+         
+         # Style - CONSISTENT COLORS with Panel B
+         style = "lisrel",
+         color = list(lat = "lightblue", man = "white"),
+         border.color = "black",
+         border.width = 2,
+         
+         # Edge styling
+         edge.color = "darkgreen",
+         edge.width = 1.5,
+         
+         # Clean display
+         residuals = FALSE,
+         intercepts = FALSE,
+         rotation = 1,
+         nCharNodes = 0,
+         
+         # Show all parameters
+         fade = FALSE,
+         weighted = TRUE)
+
+title(main = "A. Correlated Factors Model",
+      sub = "CFI=0.985, RMSEA=0.057\nStatus: CONVERGED",
+      col.sub = "darkgreen",
+      cex.main = 1.5,
+      cex.sub = 1.1,
+      font.sub = 2,
+      font.main = 2)
+
+# PANEL B: Higher-Order
+if(converged$HigherOrder_Full) {
+  
+  semPaths(fit_2_higher_full,
+           what = "std",
+           layout = "tree2",
+           edge.label.cex = 1.3,
+           edge.label.position = 0.5,
+           sizeMan = 7,
+           sizeLat = 11,
+           style = "lisrel",
+           color = list(lat = "lightcoral", man = "lightgray"),
+           border.color = "black",
+           border.width = 2,
+           edge.color = "black",
+           edge.width = 1.5,
+           residuals = FALSE,
+           intercepts = FALSE,
+           rotation = 1,
+           nCharNodes = 0,
+           fade = FALSE,
+           weighted = TRUE)
+  
+  fm <- fitMeasures(fit_2_higher_full)
+  subtitle <- sprintf("CFI=%.3f, RMSEA=%.3f\nStatus: CONVERGED", fm["cfi"], fm["rmsea"])
+  col_sub <- "darkgreen"
+  
+} else {
+  # Non-converged: Show structure with unstable estimates
+  # Get parameter estimates even if non-converged (to show weak path)
+  params <- parameterEstimates(fit_2_higher_full)
+  
+  semPaths(fit_2_higher_full,
+           what = "est",  # Show estimates (even if unstable)
+           layout = "tree2",
+           edge.label.cex = 1.3,
+           edge.label.position = 0.5,
+           sizeMan = 7,
+           sizeLat = 11,
+           style = "lisrel",
+           color = list(lat = "lightcoral", man = "lightgray"),
+           border.color = "black",
+           border.width = 2,
+           
+           # Default edge color
+           edge.color = "black",
+           edge.width = 1.5,
+           
+           residuals = FALSE,
+           intercepts = FALSE,
+           rotation = 1,
+           nCharNodes = 0,
+           fade = FALSE,
+           weighted = FALSE)  # Don't weight by strength (for custom coloring)
+  
+  subtitle <- "Fit indices unavailable\nStatus: NON-CONVERGED\n(Weak Depression → Eveningness path in RED)"
+  col_sub <- "red"
+}
+
+title(main = "B. Higher-Order Model (H4)",
+      sub = subtitle,
+      col.sub = col_sub,
+      cex.main = 1.5,
+      cex.sub = 1.1,
+      font.sub = 2,
+      font.main = 2)
+
+dev.off()
+
+# INDIVIDUAL HIGH-RES PANELS 
+
+# Panel A only
+png("figure_h4_panel_a_final.png", width = 1200, height = 1200, res = 300, bg = "white")
+
+semPaths(fit_1_cfa, 
+         what = "std", 
+         layout = "tree2", 
+         edge.label.cex = 1.5,
+         edge.label.position = 0.5,
+         sizeMan = 8,
+         sizeLat = 13,
+         style = "lisrel", 
+         color = list(lat = "lightblue", man = "white"),
+         border.color = "black",
+         border.width = 2.5,
+         edge.color = "darkgreen",
+         edge.width = 2,
+         residuals = FALSE, 
+         intercepts = FALSE,
+         rotation = 1,
+         nCharNodes = 0,
+         fade = FALSE,
+         weighted = TRUE)
+
+dev.off()
+
+# Panel B only 
+png("figure_h4_panel_b_final.png", width = 1200, height = 1200, res = 300, bg = "white")
+
+if(converged$HigherOrder_Full) {
+  semPaths(fit_2_higher_full, 
+           what = "std", 
+           layout = "tree2",
+           edge.label.cex = 1.5,
+           edge.label.position = 0.5,
+           sizeMan = 8,
+           sizeLat = 13,
+           style = "lisrel", 
+           color = list(lat = "lightcoral", man = "lightgray"),
+           border.color = "black",
+           border.width = 2.5,
+           edge.color = "black",
+           edge.width = 2,
+           residuals = FALSE, 
+           intercepts = FALSE,
+           rotation = 1,
+           nCharNodes = 0,
+           fade = FALSE,
+           weighted = TRUE)
+} else {
+  semPaths(fit_2_higher_full, 
+           what = "est", 
+           layout = "tree2",
+           edge.label.cex = 1.5,
+           edge.label.position = 0.5,
+           sizeMan = 8,
+           sizeLat = 13,
+           style = "lisrel", 
+           color = list(lat = "lightcoral", man = "lightgray"),
+           border.color = "black",
+           border.width = 2.5,
+           edge.color = "black",
+           edge.width = 2,
+           residuals = FALSE, 
+           intercepts = FALSE,
+           rotation = 1,
+           nCharNodes = 0,
+           fade = FALSE,
+           weighted = FALSE)
+}
+
+dev.off()
+
+```
+#H5 additional hypothesis
+```{r eval=FALSE, include=FALSE}
+options(repos = c(CRAN = "https://cloud.r-project.org/"))
+install.packages("tidybayes")
+install.packages("bayesplot")
+install.packages("brms")
+install.packages("ggdist")
+```
+
+```{r}
+#Hypothesis 5: Circadian Misalignment × Symptoms on Effort Expenditure
+#Main hypothesis: Circadian misalignment (testing at non-optimal time for chronotype) will reduce effort expenditure on accepted trials, and this effect will be amplified in individuals with higher apathy and anhedonia levels.
+#​
+
+#Key predictions:
+#Main effect of misalignment: Participants tested at non-optimal times (evening chronotypes tested in morning; morning chronotypes tested in evening) will show fewer clicks on accepted trials
+
+#Apathy moderation: The negative effect of misalignment will be stronger for individuals with higher apathy
+
+#Anhedonia moderation: The negative effect of misalignment will be stronger for individuals with higher anhedonia
+
+#Analysis approach:
+#Dependent variable: Number of clicks on accepted trials
+
+#Predictors:
+
+#Trial-level: difficulty, reward (centered)
+
+#Person-level: misalignment (binary), apathy (centered), anhedonia (centered), age (centered)
+
+#Key interactions: misalignment × apathy, misalignment × anhedonia
+
+#Model: Hierarchical Bayesian regression using brms with random intercepts and slopes for difficulty and reward by participant
+
+#Theoretical rationale:
+#Circadian misalignment disrupts dopaminergic function and executive control, which should impair motivated behaviour. Individuals with already compromised reward processing (high apathy/anhedonia) should be particularly vulnerable to this disruption, showing disproportionately larger reductions in effort when tested at non-optimal times.
+
+
+#This hypothesis directly tests the interaction between biological timing and motivational deficits, extending beyond the main effects tested in Hypotheses 1-4.
+
+
+```
+
+#H5
+
+```{r}
+
+# Prior Specification
+
+priors_effort <- c(
+  prior(normal(0, 1), class = b),          
+  prior(student_t(3, 0, 2.5), class = Intercept),  
+  prior(student_t(3, 0, 2.5), class = sigma),      
+  prior(student_t(3, 0, 2.5), class = sd)          
+)
+
+```
+
+```{r}
+#H5: RUN WITH INCREASED ITERATIONS FOR PROPER CONVERGENCE
+
+
+library(brms)
+library(loo)
+
+
+
+# MODEL 1: APATHY-ONLY (INCREASED ITERATIONS)
+
+
+formula_apathy_only <- bf(
+  clicks ~ 
+    difficulty_c + reward_c +
+    misaligned + apathy_c + age_c +
+    misaligned:apathy_c +
+    (1 + difficulty_c + reward_c | ID)
+)
+
+fit_apathy_only_v2 <- brm(
+  formula = formula_apathy_only,
+  data = data_full,
+  family = gaussian(),
+  prior = priors_effort,
+  chains = 4,
+  iter = 8000,              
+  warmup = 4000,            
+  cores = 4,
+  seed = 12345,
+  control = list(
+    adapt_delta = 0.99,     
+    max_treedepth = 15      
+  ),
+  file = "fit_h5_apathy_v2"  
+)
+
+
+# Convergence Diagnostics: Apathy Model
+
+
+sum_apathy_v2 <- summary(fit_apathy_only_v2)
+
+convergence_apathy <- data.frame(
+  Metric = c("Max Rhat", "Min Bulk ESS", "Min Tail ESS"),
+  Value = c(
+    max(sum_apathy_v2$fixed[, "Rhat"]),
+    min(sum_apathy_v2$fixed[, "Bulk_ESS"]),
+    min(sum_apathy_v2$fixed[, "Tail_ESS"])
+  ),
+  Threshold = c("< 1.01", "> 400", "> 400"),
+  Status = c(
+    ifelse(max(sum_apathy_v2$fixed[, "Rhat"]) < 1.01, "✓", "✗"),
+    ifelse(min(sum_apathy_v2$fixed[, "Bulk_ESS"]) > 400, "✓", "✗"),
+    ifelse(min(sum_apathy_v2$fixed[, "Tail_ESS"]) > 400, "✓", "✗")
+  )
+)
+
+kable(convergence_apathy, 
+      caption = "Table X: Convergence Diagnostics - Apathy Model") %>%
+  kable_styling(full_width = FALSE)
+
+
+plot(fit_apathy_only_v2, pars = c("b_misaligned:apathy_c", "b_misaligned"))
+
+
+# Fixed Effects Estimates: Apathy Model
+
+
+fixef_apathy_v2 <- fixef(fit_apathy_only_v2)
+
+
+posterior_apathy_v2 <- as_draws_df(fit_apathy_only_v2)
+p_neg_apathy_v2 <- mean(posterior_apathy_v2$`b_misaligned:apathy_c` < 0)
+
+apathy_results <- as.data.frame(fixef_apathy_v2) %>%
+  rownames_to_column("Parameter") %>%
+  mutate(
+    P_Direction = ifelse(Parameter == "misaligned:apathy_c", p_neg_apathy_v2, NA),
+    CI_95 = sprintf("[%.3f, %.3f]", Q2.5, Q97.5)
+  ) %>%
+  select(Parameter, Estimate, Est.Error, CI_95, P_Direction)
+
+kable(apathy_results, digits = 3,
+      col.names = c("Parameter", "Mean", "SD", "95% CrI", "P(β < 0)"),
+      caption = "Table X: Posterior Estimates - Apathy × Misalignment Model") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "P(β < 0) > 0.95 indicates strong evidence for negative effect.")
+
+
+
+
+# MODEL 2: ANHEDONIA-ONLY (INCREASED ITERATIONS)
+
+formula_anhedonia_only <- bf(
+  clicks ~ 
+    difficulty_c + reward_c +
+    misaligned + anhedonia_c + age_c +
+    misaligned:anhedonia_c +
+    (1 + difficulty_c + reward_c | ID)
+)
+
+fit_anhedonia_only_v2 <- brm(
+  formula = formula_anhedonia_only,
+  data = data_full,
+  family = gaussian(),
+  prior = priors_effort,
+  chains = 4,
+  iter = 8000,
+  warmup = 4000,
+  cores = 4,
+  seed = 12345,
+  control = list(
+    adapt_delta = 0.99,
+    max_treedepth = 15
+  ),
+  file = "fit_h5_anhedonia_v2"
+)
+
+
+# Convergence Diagnostics: Anhedonia Model
+
+
+sum_anhedonia_v2 <- summary(fit_anhedonia_only_v2)
+
+convergence_anhedonia <- data.frame(
+  Metric = c("Max Rhat", "Min Bulk ESS", "Min Tail ESS"),
+  Value = c(
+    max(sum_anhedonia_v2$fixed[, "Rhat"]),
+    min(sum_anhedonia_v2$fixed[, "Bulk_ESS"]),
+    min(sum_anhedonia_v2$fixed[, "Tail_ESS"])
+  ),
+  Threshold = c("< 1.01", "> 400", "> 400"),
+  Status = c(
+    ifelse(max(sum_anhedonia_v2$fixed[, "Rhat"]) < 1.01, "✓", "✗"),
+    ifelse(min(sum_anhedonia_v2$fixed[, "Bulk_ESS"]) > 400, "✓", "✗"),
+    ifelse(min(sum_anhedonia_v2$fixed[, "Tail_ESS"]) > 400, "✓", "✗")
+  )
+)
+
+kable(convergence_anhedonia, 
+      caption = "Table X: Convergence Diagnostics - Anhedonia Model") %>%
+  kable_styling(full_width = FALSE)
+
+# Trace plots
+plot(fit_anhedonia_only_v2, pars = c("b_misaligned:anhedonia_c", "b_misaligned"))
+
+
+# Fixed Effects Estimates: Anhedonia Model
+
+
+fixef_anhedonia_v2 <- fixef(fit_anhedonia_only_v2)
+posterior_anhedonia_v2 <- as_draws_df(fit_anhedonia_only_v2)
+p_neg_anhedonia_v2 <- mean(posterior_anhedonia_v2$`b_misaligned:anhedonia_c` < 0)
+
+anhedonia_results <- as.data.frame(fixef_anhedonia_v2) %>%
+  rownames_to_column("Parameter") %>%
+  mutate(
+    P_Direction = ifelse(Parameter == "misaligned:anhedonia_c", p_neg_anhedonia_v2, NA),
+    CI_95 = sprintf("[%.3f, %.3f]", Q2.5, Q97.5)
+  ) %>%
+  select(Parameter, Estimate, Est.Error, CI_95, P_Direction)
+
+kable(anhedonia_results, digits = 3,
+      col.names = c("Parameter", "Mean", "SD", "95% CrI", "P(β < 0)"),
+      caption = "Table X: Posterior Estimates - Anhedonia × Misalignment Model") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "P(β < 0) > 0.95 indicates strong evidence for negative effect.")
+
+
+# Model Comparison: Apathy vs. Anhedonia Interactions
+
+results_h5 <- data.frame(
+  Model = c("Apathy × Misalignment", "Anhedonia × Misalignment"),
+  Estimate = c(
+    fixef_apathy_v2["misaligned:apathy_c", "Estimate"],
+    fixef_anhedonia_v2["misaligned:anhedonia_c", "Estimate"]
+  ),
+  CI_Lower = c(
+    fixef_apathy_v2["misaligned:apathy_c", "Q2.5"],
+    fixef_anhedonia_v2["misaligned:anhedonia_c", "Q2.5"]
+  ),
+  CI_Upper = c(
+    fixef_apathy_v2["misaligned:apathy_c", "Q97.5"],
+    fixef_anhedonia_v2["misaligned:anhedonia_c", "Q97.5"]
+  ),
+  P_neg = c(p_neg_apathy_v2, p_neg_anhedonia_v2)
+) %>%
+  mutate(
+    CI_95 = sprintf("[%.3f, %.3f]", CI_Lower, CI_Upper),
+    Evidence = case_when(
+      P_neg > 0.975 ~ "Strong (> 97.5%)",
+      P_neg > 0.95 ~ "Moderate (> 95%)",
+      P_neg > 0.90 ~ "Weak (> 90%)",
+      TRUE ~ "Insufficient"
+    )
+  ) %>%
+  select(Model, Estimate, CI_95, P_neg, Evidence)
+
+kable(results_h5, digits = 3,
+      col.names = c("Interaction", "β", "95% CrI", "P(β < 0)", "Evidence"),
+      caption = "Table X: Bayesian Interaction Effects - H5 Results") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "Negative β indicates reduced effort when chronotype-testing time misaligned. P(β < 0) represents posterior probability of negative effect.")
+
+
+# Posterior Distribution Visualization
+
+
+# Extract interaction posteriors
+post_apathy_int <- posterior_apathy_v2$`b_misaligned:apathy_c`
+post_anhedonia_int <- posterior_anhedonia_v2$`b_misaligned:anhedonia_c`
+
+
+posterior_combined <- data.frame(
+  Model = rep(c("Apathy", "Anhedonia"), each = length(post_apathy_int)),
+  Beta = c(post_apathy_int, post_anhedonia_int)
+)
+
+ggplot(posterior_combined, aes(x = Beta, fill = Model)) +
+  geom_density(alpha = 0.6) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "black") +
+  scale_fill_manual(values = c("Apathy" = "#E57373", "Anhedonia" = "#64B5F6")) +
+  labs(
+    title = "Figure X: Posterior Distributions of Interaction Effects",
+    x = "β (Misalignment × Symptom Interaction)",
+    y = "Density"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+
+# Model Comparison (LOO-CV)
+
+
+loo_apathy <- loo(fit_apathy_only_v2)
+loo_anhedonia <- loo(fit_anhedonia_only_v2)
+
+loo_comparison <- loo_compare(loo_apathy, loo_anhedonia)
+
+kable(loo_comparison, digits = 1,
+      caption = "Table X: Model Comparison via LOO-CV") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "Lower ELPD indicates worse predictive accuracy. SE = standard error of difference.")
+
+
+```
+
+```{r}
+
+
+
+library(bayesplot)
+library(ggplot2)
+
+table_h5_conv_apathy <- kable(convergence_apathy, 
+      caption = "Convergence Diagnostics - Apathy Model") %>%
+  kable_styling(full_width = FALSE)
+
+save_kable(table_h5_conv_apathy, "table_h5_convergence_apathy.png", zoom = 2)
+
+
+table_h5_apathy <- kable(apathy_results, digits = 3,
+      col.names = c("Parameter", "Mean", "SD", "95% CrI", "P(beta < 0)"),
+      caption = "Posterior Estimates - Apathy x Misalignment Model") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "P(beta < 0) > 0.95 indicates strong evidence for negative effect.")
+
+save_kable(table_h5_apathy, "table_h5_posterior_apathy.png", zoom = 2)
+
+
+table_h5_conv_anhedonia <- kable(convergence_anhedonia, 
+      caption = "Convergence Diagnostics - Anhedonia Model") %>%
+  kable_styling(full_width = FALSE)
+
+save_kable(table_h5_conv_anhedonia, "table_h5_convergence_anhedonia.png", zoom = 2)
+
+
+table_h5_anhedonia <- kable(anhedonia_results, digits = 3,
+      col.names = c("Parameter", "Mean", "SD", "95% CrI", "P(beta < 0)"),
+      caption = "Posterior Estimates - Anhedonia x Misalignment Model") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "P(beta < 0) > 0.95 indicates strong evidence for negative effect.")
+
+save_kable(table_h5_anhedonia, "table_h5_posterior_anhedonia.png", zoom = 2)
+
+
+table_h5_comparison <- kable(results_h5, digits = 3,
+      col.names = c("Interaction", "beta", "95% CrI", "P(beta < 0)", "Evidence"),
+      caption = "Bayesian Interaction Effects - H5 Results") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "Negative beta indicates reduced effort when chronotype-testing time misaligned. P(beta < 0) represents posterior probability of negative effect.")
+
+save_kable(table_h5_comparison, "table_h5_interactions.png", zoom = 2)
+
+
+table_h5_loo <- kable(loo_comparison, digits = 1,
+      caption = "Model Comparison via LOO-CV") %>%
+  kable_styling(full_width = FALSE) %>%
+  footnote(general = "Lower ELPD indicates worse predictive accuracy. SE = standard error of difference.")
+
+save_kable(table_h5_loo, "table_h5_loo.png", zoom = 2)
+
+
+png("plot_h5_trace_apathy.png", width = 1200, height = 800, res = 150, bg = "white")
+plot(fit_apathy_only_v2, pars = c("b_misaligned:apathy_c", "b_misaligned"))
+dev.off()
+
+# PLOT 2: Trace Plots - Anhedonia
+png("plot_h5_trace_anhedonia.png", width = 1200, height = 800, res = 150, bg = "white")
+plot(fit_anhedonia_only_v2, pars = c("b_misaligned:anhedonia_c", "b_misaligned"))
+dev.off()
+
+
+plot_h5_posterior <- ggplot(posterior_combined, aes(x = Beta, fill = Model)) +
+  geom_density(alpha = 0.6, linewidth = 1) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "black", linewidth = 1) +
+  scale_fill_manual(values = c("Apathy" = "#E57373", "Anhedonia" = "#64B5F6")) +
+  labs(x = expression(beta ~ "(Misalignment × Symptom Interaction)"),
+       y = "Posterior Density",
+       fill = "Model") +
+  theme_minimal(base_size = 14) +
+  theme(
+    legend.position = "bottom",
+    axis.title = element_text(face = "bold", size = 13),
+    panel.border = element_rect(color = "black", fill = NA, linewidth = 0.8)
+  )
+
+ggsave("plot_h5_posteriors.png", plot = plot_h5_posterior, 
+       width = 10, height = 6, dpi = 600, bg = "white")
+
+
+forest_data <- data.frame(
+  Model = c("Apathy × Misalignment", "Anhedonia × Misalignment"),
+  Estimate = c(
+    fixef_apathy_v2["misaligned:apathy_c", "Estimate"],
+    fixef_anhedonia_v2["misaligned:anhedonia_c", "Estimate"]
+  ),
+  Lower = c(
+    fixef_apathy_v2["misaligned:apathy_c", "Q2.5"],
+    fixef_anhedonia_v2["misaligned:anhedonia_c", "Q2.5"]
+  ),
+  Upper = c(
+    fixef_apathy_v2["misaligned:apathy_c", "Q97.5"],
+    fixef_anhedonia_v2["misaligned:anhedonia_c", "Q97.5"]
+  )
+)
+
+plot_h5_forest <- ggplot(forest_data, aes(x = Estimate, y = Model)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "gray50") +
+  geom_errorbarh(aes(xmin = Lower, xmax = Upper), height = 0.2, linewidth = 1) +
+  geom_point(size = 4, color = "black") +
+  labs(x = expression(beta ~ "(95% Credible Interval)"),
+       y = NULL) +
+  theme_minimal(base_size = 14) +
+  theme(
+    axis.title.x = element_text(face = "bold"),
+    panel.border = element_rect(color = "black", fill = NA, linewidth = 0.8)
+  )
+
+ggsave("plot_h5_forest.png", plot = plot_h5_forest, 
+       width = 10, height = 5, dpi = 600, bg = "white")
+
+```
+```{r}
+
+library(ggplot2)
+library(dplyr)
+
+
+pred_data <- expand.grid(
+  misaligned = c(0, 1),
+  apathy_c = seq(-2, 2, 0.1),
+  difficulty_c = 0,
+  reward_c = 0,
+  age_c = 0
+)
+
+
+pred_data$clicks <- predict(fit_apathy_only_v2, newdata = pred_data, 
+                             re_form = NA, summary = TRUE)[, "Estimate"]
+
+pred_data$Condition <- factor(pred_data$misaligned, 
+                              levels = c(0, 1), 
+                              labels = c("Aligned", "Misaligned"))
+
+# Plot
+plot_h5_interaction <- ggplot(pred_data, aes(x = apathy_c, y = clicks, 
+                                             color = Condition, fill = Condition)) +
+  geom_line(linewidth = 1.5) +
+  geom_ribbon(aes(ymin = clicks - 0.5, ymax = clicks + 0.5), alpha = 0.2) +
+  scale_color_manual(values = c("Aligned" = "#2E7D32", "Misaligned" = "#C62828")) +
+  scale_fill_manual(values = c("Aligned" = "#2E7D32", "Misaligned" = "#C62828")) +
+  labs(
+    x = "Apathy (centered)",
+    y = "Predicted Effort (clicks)",
+    color = "Chronotype-Time Match",
+    fill = "Chronotype-Time Match"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    legend.position = "bottom",
+    axis.title = element_text(face = "bold"),
+    panel.border = element_rect(color = "black", fill = NA, linewidth = 0.8)
+  )
+
+ggsave("plot_h5_interaction_apathy.png", width = 10, height = 6, dpi = 600, bg = "white")
+
+# Same for anhedonia
+pred_data2 <- expand.grid(
+  misaligned = c(0, 1),
+  anhedonia_c = seq(-2, 2, 0.1),
+  difficulty_c = 0,
+  reward_c = 0,
+  age_c = 0
+)
+
+pred_data2$clicks <- predict(fit_anhedonia_only_v2, newdata = pred_data2, 
+                              re_form = NA, summary = TRUE)[, "Estimate"]
+pred_data2$Condition <- factor(pred_data2$misaligned, 
+                               levels = c(0, 1), 
+                               labels = c("Aligned", "Misaligned"))
+
+plot_h5_interaction2 <- ggplot(pred_data2, aes(x = anhedonia_c, y = clicks, 
+                                                color = Condition, fill = Condition)) +
+  geom_line(linewidth = 1.5) +
+  geom_ribbon(aes(ymin = clicks - 0.5, ymax = clicks + 0.5), alpha = 0.2) +
+  scale_color_manual(values = c("Aligned" = "#2E7D32", "Misaligned" = "#C62828")) +
+  scale_fill_manual(values = c("Aligned" = "#2E7D32", "Misaligned" = "#C62828")) +
+  labs(
+    x = "Anhedonia (centered)",
+    y = "Predicted Effort (clicks)",
+    color = "Chronotype-Time Match",
+    fill = "Chronotype-Time Match"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    legend.position = "bottom",
+    axis.title = element_text(face = "bold"),
+    panel.border = element_rect(color = "black", fill = NA, linewidth = 0.8)
+  )
+
+ggsave("plot_h5_interaction_anhedonia.png", width = 10, height = 6, dpi = 600, bg = "white")
+
+```
+
+
+
+
+
+
+
+
