@@ -125,3 +125,26 @@
 .code-chunk code{font:inherit}
 #analysis-code,#report-text,#article-text{scroll-margin-top:22px}
 @media(max-width:560px){.destination .tile-icon{width:25px;height:25px}.reader-table{font-size:12px}}
+
+
+/* Main homepage: quiet atmospheric gradient, with artwork retained in assets for future use. */
+.portfolio-home .intro.feature-card.gradient-hero{
+  grid-template-columns:minmax(0,1fr);
+  gap:0;
+  background-color:#fbfcfe;
+  background-image:
+    linear-gradient(105deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.90) 37%,rgba(255,255,255,.38) 69%,rgba(255,255,255,.12) 100%),
+    radial-gradient(ellipse at 91% 15%,#dce7f8 0%,transparent 59%),
+    radial-gradient(ellipse at 84% 93%,#eee1f0 0%,transparent 58%),
+    radial-gradient(ellipse at 58% 100%,#e0eceb 0%,transparent 63%);
+}
+.portfolio-home .gradient-hero .intro-copy{max-width:680px;min-width:0}
+.portfolio-home .gradient-hero .bio{max-width:570px}
+@media(max-width:799px){
+  .portfolio-home .intro.feature-card.gradient-hero{
+    background-image:linear-gradient(145deg,rgba(255,255,255,.98) 5%,rgba(255,255,255,.76) 50%,rgba(255,255,255,.32) 100%),radial-gradient(ellipse at 100% 0%,#dce7f8,transparent 72%),radial-gradient(ellipse at 100% 100%,#eee1f0,transparent 77%);
+  }
+}
+@media(max-width:480px){
+  .portfolio-home .gradient-hero h1{font-size:clamp(36px,10vw,48px)}
+}
