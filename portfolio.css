@@ -244,3 +244,38 @@ body{
   .portfolio-home .cortical-art{grid-column:1;grid-row:2;max-width:min(90%,420px);width:100%;justify-self:center}
 }
 @media(max-width:480px){.portfolio-home .cortical-art{max-width:100%}}
+
+
+/* Detailed ink illustration: original rendered artwork, tightly cropped and transparent. */
+.portfolio-home .intro.feature-card.contour-hero{
+  grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);
+  gap:clamp(14px,2vw,25px);
+}
+.portfolio-home .cortical-art{
+  position:relative;
+  isolation:isolate;
+  align-items:center;
+  width:100%;
+}
+.portfolio-home .cortical-art::before{
+  content:"";
+  position:absolute;
+  inset:7% -3% 4%;
+  background:radial-gradient(ellipse at center,rgba(216,227,240,.24),transparent 69%);
+  z-index:-1;
+  pointer-events:none;
+}
+.portfolio-home .cortical-art img{
+  width:100%;
+  max-width:580px;
+  height:auto;
+  filter:drop-shadow(0 5px 5px rgba(27,41,62,.09));
+}
+@media(min-width:901px){
+  .portfolio-home .intro.feature-card.contour-hero{padding:clamp(28px,3.5vw,44px)}
+}
+@media(max-width:799px){
+  .portfolio-home .intro.feature-card.contour-hero{grid-template-columns:minmax(0,1fr);gap:24px}
+  .portfolio-home .cortical-art{max-width:min(94%,490px)}
+}
+@media(max-width:480px){.portfolio-home .cortical-art{max-width:100%}}
