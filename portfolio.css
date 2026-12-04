@@ -229,3 +229,18 @@ body{
 @media(max-width:350px){
   .portfolio-home .portfolio-header nav{gap:8px;font-size:13px}
 }
+
+
+/* Homepage: scalable monochrome cortical artwork; no background rectangle. */
+.portfolio-home .intro.feature-card.contour-hero{
+  grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+  gap:clamp(16px,3vw,36px);
+}
+.portfolio-home .contour-hero .intro-copy{grid-column:1;grid-row:1}
+.portfolio-home .cortical-art{grid-column:2;grid-row:1;min-width:0;align-self:center;display:flex;justify-content:center}
+.portfolio-home .cortical-art img{display:block;width:100%;height:auto;max-width:520px}
+@media(max-width:799px){
+  .portfolio-home .intro.feature-card.contour-hero{grid-template-columns:minmax(0,1fr);gap:24px}
+  .portfolio-home .cortical-art{grid-column:1;grid-row:2;max-width:min(90%,420px);width:100%;justify-self:center}
+}
+@media(max-width:480px){.portfolio-home .cortical-art{max-width:100%}}
