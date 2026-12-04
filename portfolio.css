@@ -279,3 +279,6 @@ body{
   .portfolio-home .cortical-art{max-width:min(94%,490px)}
 }
 @media(max-width:480px){.portfolio-home .cortical-art{max-width:100%}}
+
+/* Shared identity: red punctuation on the homepage name. */
+.portfolio-home #intro-title .name-dot{color:var(--red)}

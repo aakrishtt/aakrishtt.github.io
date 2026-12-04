@@ -18,7 +18,7 @@
         style.id = "mind-screen-skin";
         style.textContent = `
           html,body{background:#fff!important;min-height:100%;color:#000;}
-          body{overflow-x:hidden;}
+          body{overflow-x:hidden;overscroll-behavior:contain;} html{overscroll-behavior:contain;}
           body>.portfolio-header,body>.portfolio-footer{display:none!important;}
           .wrap{width:min(900px,calc(100% - 64px));}
           .page-heading{padding-top:32px;}
@@ -47,7 +47,14 @@
       }
       frame.title = doc.title || "Portfolio content";
       const full = document.querySelector(".open-page");
-      if(full){full.href=current.href;full.setAttribute("aria-label","Open current content as a full page");}
+      if(full){
+        full.href=current.href;
+        full.setAttribute("aria-label","Open current content as a standard full page");
+        const names={"research.html":"research","publications.html":"publications","journey.html":"journey"};
+        const name=names[current.pathname.slice(base.pathname.length)];
+        const label=full.querySelector(".full-label");
+        if(label) label.textContent=name?"Standard "+name+" page ↗":"Open standard page ↗";
+      }
     } catch(e) { /* Cross-origin navigation retains its normal browser behaviour. */ }
   }
   frame.addEventListener("load",styleFrame);
